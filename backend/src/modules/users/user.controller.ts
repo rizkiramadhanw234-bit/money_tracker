@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import { UserService } from "./user.service.js";
 import type { CreateUserDto } from "./user.validation.js";
-import { AppError } from "../../utils/app.error.js";
+import { BaseController } from "../../utils/base.controller.js";
 
-export class UserController {
-  constructor(private readonly userService: UserService) {}
+export class UserController extends BaseController {
+  constructor(private readonly userService: UserService) {
+    super();
+  }
 
   createUser = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -12,12 +14,7 @@ export class UserController {
       const { data } = await this.userService.createUser(formBody);
       res.status(201).json({ message: "User created", data });
     } catch (error) {
-      if (error instanceof AppError) {
-        res.status(error.statusCode).json({ message: error.message });
-      } else {
-        console.error(error);
-        res.status(500).json({ message: "Interval server error" });
-      }
+      this.handleError(res, error);
     }
   };
 
@@ -28,12 +25,7 @@ export class UserController {
       const { data } = await this.userService.updateNameUser(id, name);
       res.status(200).json({ message: "User name updated", data });
     } catch (error) {
-      if (error instanceof AppError) {
-        res.status(error.statusCode).json({ message: error.message });
-      } else {
-        console.error(error);
-        res.status(500).json({ message: "Interval server error" });
-      }
+      this.handleError(res, error);
     }
   };
 
@@ -44,12 +36,7 @@ export class UserController {
       const { data } = await this.userService.updateEmail(id, email);
       res.status(200).json({ message: "User email updated", data });
     } catch (error) {
-      if (error instanceof AppError) {
-        res.status(error.statusCode).json({ message: error.message });
-      } else {
-        console.error(error);
-        res.status(500).json({ message: "Interval server error" });
-      }
+      this.handleError(res, error);
     }
   };
 
@@ -60,12 +47,7 @@ export class UserController {
       await this.userService.updatePassword(id, password);
       res.status(200).json({ message: "User password updated" });
     } catch (error) {
-      if (error instanceof AppError) {
-        res.status(error.statusCode).json({ message: error.message });
-      } else {
-        console.error(error);
-        res.status(500).json({ message: "Interval server error" });
-      }
+      this.handleError(res, error);
     }
   };
 
@@ -75,12 +57,7 @@ export class UserController {
       const { data } = await this.userService.findUserById(id);
       res.status(200).json({ message: "Find user by id", data });
     } catch (error) {
-      if (error instanceof AppError) {
-        res.status(error.statusCode).json({ message: error.message });
-      } else {
-        console.error(error);
-        res.status(500).json({ message: "Interval server error" });
-      }
+      this.handleError(res, error);
     }
   };
 
@@ -90,12 +67,7 @@ export class UserController {
       await this.userService.deleteUser(id);
       res.status(200).json({ message: "user deleted" });
     } catch (error) {
-      if (error instanceof AppError) {
-        res.status(error.statusCode).json({ message: error.message });
-      } else {
-        console.error(error);
-        res.status(500).json({ message: "Interval server error" });
-      }
+      this.handleError(res, error);
     }
   };
 }
