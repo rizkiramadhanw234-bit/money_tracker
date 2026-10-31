@@ -14,6 +14,10 @@ export const createUserSchema = z.object({
 
 export type CreateUserDto = z.infer<typeof createUserSchema>;
 
+export const updateNameSchema = z.object({
+  name: z.string().min(1, "name is required"),
+});
+
 export const updateEmailSchema = z.object({
   email: z.string().email("Invalid email format"),
 });
