@@ -116,9 +116,13 @@ export class ExpenseService {
     }
 
     const totalAmmount = expenses.reduce((sum, data) => sum + data.ammount, 0);
-
+    const ammountTotal = Number(totalAmmount);
+    const dataExpense = expenses.map((data) => ({
+      ...data,
+      ammount: Number(data.ammount),
+    }));
     return {
-      data: { ...expenses, totalAmmount },
+      data: { ...dataExpense, ammountTotal },
       meta: { total, limit, offset },
     };
   };
@@ -132,7 +136,8 @@ export class ExpenseService {
     if (!expense) {
       throw new AppError("Data not found", HTTP_STATUS.NOT_FOUND);
     }
+    const ammount = Number(expense.ammount);
 
-    return { data: expense };
+    return { data: { ...expense, ammount } };
   };
 }
