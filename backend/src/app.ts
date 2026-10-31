@@ -9,6 +9,7 @@ import helmet from "helmet";
 import { dbConnection } from "./configs/db.js";
 // routes
 import userRouter from "./modules/users/user.route.js";
+import authRouter from "./modules/auth/auth.route.js";
 
 dbConnection();
 const app = express();
@@ -30,6 +31,7 @@ app.get("/", (_req: Request, res: Response) => {
 
 // routes
 app.use("/api/user", userRouter);
+app.use("/api/auth", authRouter);
 
 // not found
 app.use((_req: Request, res: Response) => {

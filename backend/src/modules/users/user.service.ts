@@ -25,8 +25,8 @@ export class UserService {
     return { data: dataUser };
   };
 
-  updateNameUser = async (id: string, name: string) => {
-    const user = await this.userRepo.findOneBy({ id });
+  updateNameUser = async (userId: string, name: string) => {
+    const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
@@ -39,8 +39,8 @@ export class UserService {
     return { data: updated.name };
   };
 
-  updateEmail = async (id: string, email: string) => {
-    const user = await this.userRepo.findOneBy({ id });
+  updateEmail = async (userId: string, email: string) => {
+    const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
@@ -53,13 +53,13 @@ export class UserService {
     return { data: updated.email };
   };
 
-  updatePassword = async (id: string, password: string) => {
-    const user = await this.userRepo.findOneBy({ id });
+  updatePassword = async (userId: string, password: string) => {
+    const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
-    const sameAsOldPassword = await bcrypt.compare(user.password, password);
+    const sameAsOldPassword = await bcrypt.compare(password, user.password);
     if (sameAsOldPassword) {
       throw new AppError(
         "Password cannot be the same as previous one",
@@ -77,8 +77,8 @@ export class UserService {
     return;
   };
 
-  findUserById = async (id: string) => {
-    const user = await this.userRepo.findOneBy({ id });
+  findUserById = async (userId: string) => {
+    const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
@@ -87,13 +87,13 @@ export class UserService {
     return { data: dataUser };
   };
 
-  deleteUser = async (id: string) => {
-    const user = await this.userRepo.findOneBy({ id });
+  deleteUser = async (userId: string) => {
+    const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
-    await this.userRepo.delete(id);
+    await this.userRepo.delete(userId);
 
     return;
   };

@@ -15,7 +15,7 @@ export class AuthService {
     private readonly sessionRepo: Repository<Session>,
   ) {}
 
-  userLogin = async (
+  loginUser = async (
     email: string,
     password: string,
     userAgent: string,
@@ -26,7 +26,7 @@ export class AuthService {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
-    const isValidPassword = await bcrypt.compare(user.password, password);
+    const isValidPassword = await bcrypt.compare(password, user.password);
     if (!isValidPassword) {
       throw new AppError("Invalid Credentials", HTTP_STATUS.BAD_REQUEST);
     }

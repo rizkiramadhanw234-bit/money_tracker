@@ -6,6 +6,7 @@ export abstract class BaseController {
     if (error instanceof AppError) {
       res.status(error.statusCode).json({ message: error.message });
     } else {
+      console.error(error);
       res.status(500).json({ message: "internal server error" });
     }
   }

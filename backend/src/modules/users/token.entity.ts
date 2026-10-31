@@ -12,7 +12,10 @@ import {
 
 @Entity("refresh_token")
 export class RefreshToken extends BaseEntity {
-  @ManyToOne(() => Users, (user) => user.refreshToken)
+  @ManyToOne(() => Users, (user) => user.refreshToken, {
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  })
   @JoinColumn({ name: "user_id" })
   user: Relation<Users>;
 

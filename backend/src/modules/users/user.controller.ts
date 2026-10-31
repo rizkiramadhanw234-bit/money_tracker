@@ -20,9 +20,9 @@ export class UserController extends BaseController {
 
   updateNameUser = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.user as { id: string };
+      const { userId } = req.user as { userId: string };
       const { name } = req.body as { name: string };
-      const { data } = await this.userService.updateNameUser(id, name);
+      const { data } = await this.userService.updateNameUser(userId, name);
       res.status(200).json({ message: "User name updated", data });
     } catch (error) {
       this.handleError(res, error);
@@ -31,9 +31,9 @@ export class UserController extends BaseController {
 
   updateEmail = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.user as { id: string };
+      const { userId } = req.user as { userId: string };
       const { email } = req.body as { email: string };
-      const { data } = await this.userService.updateEmail(id, email);
+      const { data } = await this.userService.updateEmail(userId, email);
       res.status(200).json({ message: "User email updated", data });
     } catch (error) {
       this.handleError(res, error);
@@ -42,9 +42,9 @@ export class UserController extends BaseController {
 
   updatePassword = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.user as { id: string };
+      const { userId } = req.user as { userId: string };
       const { password } = req.body as { password: string };
-      await this.userService.updatePassword(id, password);
+      await this.userService.updatePassword(userId, password);
       res.status(200).json({ message: "User password updated" });
     } catch (error) {
       this.handleError(res, error);
@@ -53,8 +53,8 @@ export class UserController extends BaseController {
 
   findUserById = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.user as { id: string };
-      const { data } = await this.userService.findUserById(id);
+      const { userId } = req.user as { userId: string };
+      const { data } = await this.userService.findUserById(userId);
       res.status(200).json({ message: "Find user by id", data });
     } catch (error) {
       this.handleError(res, error);
@@ -63,8 +63,8 @@ export class UserController extends BaseController {
 
   deleteUser = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { id } = req.user as { id: string };
-      await this.userService.deleteUser(id);
+      const { userId } = req.user as { userId: string };
+      await this.userService.deleteUser(userId);
       res.status(200).json({ message: "user deleted" });
     } catch (error) {
       this.handleError(res, error);

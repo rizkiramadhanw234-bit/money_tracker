@@ -5,14 +5,20 @@ import { Entity, Column, ManyToOne, JoinColumn, Relation } from "typeorm";
 
 @Entity("session")
 export class Session extends BaseEntity {
-  @ManyToOne(() => Users, (user) => user.session)
+  @ManyToOne(() => Users, (user) => user.session, {
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  })
   @JoinColumn({ name: "user_id" })
   user: Relation<Users>;
 
   @Column({ name: "user_id", type: "varchar", length: 36 })
   userId: string;
 
-  @ManyToOne(() => RefreshToken, (token) => token.session)
+  @ManyToOne(() => RefreshToken, (token) => token.session, {
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  })
   @JoinColumn({ name: "refresh_token_id" })
   refreshToken: Relation<RefreshToken>;
 
