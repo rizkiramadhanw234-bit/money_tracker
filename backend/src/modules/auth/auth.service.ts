@@ -2,6 +2,8 @@ import { Repository } from "typeorm";
 import { Users } from "../users/user.entity.js";
 import { RefreshToken } from "../users/token.entity.js";
 import { Session } from "../users/session.entity.js";
+import { OtpCode } from "../users/otp.entity.js";
+import { sendOtp } from "../../configs/nodemailer.js";
 import { AppError, HTTP_STATUS } from "../../utils/app.error.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
@@ -13,27 +15,81 @@ export class AuthService {
     private readonly userRepo: Repository<Users>,
     private readonly tokenRepo: Repository<RefreshToken>,
     private readonly sessionRepo: Repository<Session>,
+    private readonly otpRepo: Repository<OtpCode>,
   ) {}
 
-  loginUser = async (
-    email: string,
-    password: string,
-    userAgent: string,
-    ipAddress: string,
-  ) => {
+  loginUser = async (email: string, password: string) => {
     const user = await this.userRepo.findOneBy({ email: email });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
     const isValidPassword = await bcrypt.compare(password, user.password);
-    if (!isValidPassword) {
+    if (!isValidPassword || !user) {
       throw new AppError("Invalid Credentials", HTTP_STATUS.BAD_REQUEST);
     }
+
+    const randomOtp = crypto.randomInt(100000, 1000000).toString();
+    const hashedOtp = crypto
+      .createHash("sha256")
+      .update(randomOtp)
+      .digest("hex");
+
+    const generateOtp = this.otpRepo.create({
+      userId: user.id,
+      email: email,
+      otpHashed: hashedOtp,
+      expiredAt: new Date(Date.now() + 1000 * 60 * 5),
+    });
+    await this.otpRepo.save(generateOtp);
+
+    try {
+      await sendOtp(email, randomOtp);
+    } catch (error) {
+      throw new AppError("failed send OTP", HTTP_STATUS.BAD_REQUEST);
+    }
+
+    return { data: randomOtp };
+  };
+
+  verifyOtp = async (
+    email: string,
+    otp: string,
+    ipAddress: string,
+    userAgent: string,
+  ) => {
+    const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
+
+    const [otpCode, user] = await Promise.all([
+      this.otpRepo.findOne({
+        where: { email, otpHashed: hashedOtp },
+      }),
+      this.userRepo.findOne({ where: { email } }),
+    ]);
+
+    if (!otpCode || otpCode.expiredAt < new Date()) {
+      throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
+    }
+
+    if (!user) {
+      throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+    }
+
+    const otpExpired = new Date(Date.now() + 1000 * 60 * 5);
+
+    await this.otpRepo.save({
+      ...otpCode,
+      userId: user.id,
+      email: email,
+      otpHashed: hashedOtp,
+      expiredAt: otpExpired,
+      isVerified: true,
+    });
 
     await this.userRepo.save({
       ...user,
       lastLogin: new Date(),
+      isVerified: true,
     });
 
     const accessToken = jwt.sign(
@@ -49,20 +105,20 @@ export class AuthService {
       .digest("hex");
     const expiredAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7);
 
-    const token = this.tokenRepo.create({
+    const newToken = this.tokenRepo.create({
       userId: user.id,
       refreshToken: hashedToken,
       expiredAt: expiredAt,
     });
-    await this.tokenRepo.save(token);
+    await this.tokenRepo.save(newToken);
 
-    const session = this.sessionRepo.create({
+    const newSession = this.sessionRepo.create({
       userId: user.id,
-      refreshTokenId: token.id,
+      refreshTokenId: newToken.id,
       userAgent: userAgent,
       ipAddress: ipAddress,
     });
-    await this.sessionRepo.save(session);
+    await this.sessionRepo.save(newSession);
 
     const { password: _, ...dataUser } = user;
     return { accessToken, tokenRandomString, data: dataUser };

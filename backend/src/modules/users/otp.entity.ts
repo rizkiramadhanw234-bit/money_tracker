@@ -11,9 +11,15 @@ export class OtpCode extends BaseEntity {
   @Column({ name: "user_id", type: "varchar", length: 36 })
   userId: string;
 
-  @Column({ name: "otp_hashed", type: "varchar", length: 100 })
+  @Column({ type: "varchar", length: 100 })
+  email: string;
+
+  @Column({ name: "otp_hashed", type: "varchar", length: 255 })
   otpHashed: string;
 
   @Column({ name: "expired_at", type: "timestamp", nullable: true })
   expiredAt: Date;
+
+  @Column({ name: "is_verified", type: "boolean", nullable: true })
+  isVerified: boolean;
 }

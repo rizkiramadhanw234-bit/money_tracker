@@ -17,6 +17,9 @@ export class Users extends BaseEntity {
   @Column({ name: "last_login", type: "timestamp", nullable: true })
   lastLogin: Date;
 
+  @Column({ name: "is_verified", type: "boolean", nullable: true })
+  isVerified: boolean;
+
   //   relation
   @OneToMany(() => RefreshToken, (token) => token.user)
   refreshToken: Relation<RefreshToken[]>;

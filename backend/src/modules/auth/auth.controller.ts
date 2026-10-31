@@ -13,12 +13,22 @@ export class AuthController extends BaseController {
         email: string;
         password: string;
       };
+      const { data } = await this.authService.loginUser(email, password);
+      res.status(200).json({ message: "Code OTP sent", data });
+    } catch (error) {
+      this.handleError(res, error);
+    }
+  };
+
+  verifyOtp = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email, otp } = req.body as { email: string; otp: string };
       const { accessToken, tokenRandomString, data } =
-        await this.authService.loginUser(
+        await this.authService.verifyOtp(
           email,
-          password,
-          req.headers["user-agent"] as string,
+          otp,
           req.ip as string,
+          req.headers["user-agent"] as string,
         );
 
       res.cookie("refreshToken", tokenRandomString, {
@@ -27,7 +37,7 @@ export class AuthController extends BaseController {
         maxAge: 1000 * 60 * 60 * 24 * 7,
         secure: process.env.NODE_ENV === "production",
       });
-      res.status(200).json({ message: "User logged in", accessToken, data });
+      res.status(200).json({ message: "user logged in", accessToken, data });
     } catch (error) {
       this.handleError(res, error);
     }
