@@ -1,0 +1,26 @@
+import { BaseEntity } from "../../entities/base.entity.js";
+import { Entity, Column, OneToMany, Relation } from "typeorm";
+import { RefreshToken } from "./token.entity.js";
+import { Session } from "./session.entity.js";
+
+@Entity("users")
+export class Users extends BaseEntity {
+  @Column({ type: "varchar", length: 100 })
+  name: string;
+
+  @Column({ type: "varchar", length: 100 })
+  email: string;
+
+  @Column({ type: "varchar", length: 255 })
+  password: string;
+
+  @Column({ name: "last_login", type: "timestamp", nullable: true })
+  lastLogin: Date;
+
+  //   relation
+  @OneToMany(() => RefreshToken, (token) => token.user)
+  refreshToken: Relation<RefreshToken[]>;
+
+  @OneToMany(() => Session, (ses) => ses.user)
+  session: Relation<Session[]>;
+}
