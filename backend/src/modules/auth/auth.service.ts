@@ -67,28 +67,18 @@ export class AuthService {
       this.userRepo.findOne({ where: { email } }),
     ]);
 
-    if (!otpCode || otpCode.expiredAt < new Date()) {
-      throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
-    }
-
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
-    if (otpCode.expiredAt < new Date()) {
-      await this.otpRepo.delete(otpCode.id);
+    if (!otpCode) {
+      throw new AppError("Invalid OTP", HTTP_STATUS.BAD_REQUEST);
     }
 
-    const otpExpired = new Date(Date.now() + 1000 * 60 * 5);
-
-    await this.otpRepo.save({
-      ...otpCode,
-      userId: user.id,
-      email: email,
-      otpHashed: hashedOtp,
-      expiredAt: otpExpired,
-      isVerified: true,
-    });
+    if (otpCode.expiredAt < new Date()) {
+      await this.otpRepo.delete(otpCode.id);
+      throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
+    }
 
     await this.userRepo.save({
       ...user,
