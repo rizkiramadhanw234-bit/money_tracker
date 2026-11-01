@@ -14,6 +14,9 @@ export class Users extends BaseEntity {
   @Column({ type: "varchar", length: 255 })
   password: string;
 
+  @Column({ type: "decimal", precision: 10, scale: 2, default: 0 })
+  balance: number;
+
   @Column({ name: "last_login", type: "timestamp", nullable: true })
   lastLogin: Date;
 

@@ -19,6 +19,8 @@ const controller = new ExpenseController(service);
 const router = Router();
 
 router.get("/", authMiddleware, controller.findAllExpense);
+router.get("/export", authMiddleware, controller.exportFileToPdf);
+
 router.get("/:id", authMiddleware, controller.findExpensesById);
 router.post(
   "/",

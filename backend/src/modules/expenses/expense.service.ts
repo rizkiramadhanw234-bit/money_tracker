@@ -122,7 +122,8 @@ export class ExpenseService {
       ammount: Number(data.ammount),
     }));
     return {
-      data: { ...dataExpense, ammountTotal },
+      data: dataExpense,
+      ammountTotal,
       meta: { total, limit, offset },
     };
   };
@@ -139,5 +140,28 @@ export class ExpenseService {
     const ammount = Number(expense.ammount);
 
     return { data: { ...expense, ammount } };
+  };
+
+  findAllForExport = async (userId: string, month?: string, year?: number) => {
+    const where = {
+      userId,
+      ...(month && { month: { month } }),
+      ...(year && { year: { year } }),
+    };
+
+    const expenses = await this.expenseRepo.find({
+      where,
+      order: { date: "ASC" },
+      relations: { month: true, year: true },
+    });
+
+    if (expenses.length === 0) {
+      throw new AppError("Data is empty", HTTP_STATUS.NOT_FOUND);
+    }
+
+    const data = expenses.map((e) => ({ ...e, ammount: Number(e.ammount) }));
+    const ammountTotal = data.reduce((sum, e) => sum + e.ammount, 0);
+
+    return { data, ammountTotal };
   };
 }
