@@ -68,12 +68,15 @@ export class AuthService {
     ]);
 
     if (!otpCode || otpCode.expiredAt < new Date()) {
-      await this.otpRepo.delete(otpCode.id);
       throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
     }
 
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+    }
+
+    if (otpCode.expiredAt < new Date()) {
+      await this.otpRepo.delete(otpCode.id);
     }
 
     const otpExpired = new Date(Date.now() + 1000 * 60 * 5);
