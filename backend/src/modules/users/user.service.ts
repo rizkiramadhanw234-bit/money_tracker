@@ -97,8 +97,10 @@ export class UserService {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
+    const balance = Number(user.balance);
+
     const { password: _, ...dataUser } = user;
-    return { data: dataUser };
+    return { data: { ...dataUser, balance } };
   };
 
   deleteUser = async (userId: string) => {
