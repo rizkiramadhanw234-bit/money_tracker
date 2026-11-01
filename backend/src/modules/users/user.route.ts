@@ -26,12 +26,7 @@ router.patch(
   authMiddleware,
   controller.updateNameUser,
 );
-router.patch(
-  "/update-email",
-  authMiddleware,
-  validateBody(updateEmailSchema),
-  controller.updateEmail,
-);
+
 router.patch(
   "/update-password",
   authMiddleware,
