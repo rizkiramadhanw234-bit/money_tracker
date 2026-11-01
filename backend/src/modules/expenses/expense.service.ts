@@ -1,43 +1,65 @@
-import { Like, Repository } from "typeorm";
+import { Like, Repository, DataSource } from "typeorm";
 import { Expense } from "./expense.entity.js";
 import { Year } from "../years/year.entity.js";
 import { Month } from "../months/month.entity.js";
+import { Users } from "../users/user.entity.js";
 import type { CreateExpenseInput, UpdateExpenseInput } from "./validation.js";
 import { AppError, HTTP_STATUS } from "../../utils/app.error.js";
 
 export class ExpenseService {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly expenseRepo: Repository<Expense>,
-    private readonly monthRepo: Repository<Month>,
-    private readonly yearRepo: Repository<Year>,
   ) {}
 
   createExpense = async (userId: string, data: CreateExpenseInput) => {
-    const [expense, month, year] = await Promise.all([
-      this.expenseRepo.findOneBy({ expenseName: data.expenseName }),
-      this.monthRepo.findOneBy({ id: data.monthId }),
-      this.yearRepo.findOneBy({ id: data.yearId }),
-    ]);
-    if (expense) {
-      throw new AppError(
-        "Expense's name cannot be duplicate",
-        HTTP_STATUS.CONFLICT,
-      );
-    }
-    if (!month) {
-      throw new AppError("Month not found", HTTP_STATUS.NOT_FOUND);
-    }
-    if (!year) {
-      throw new AppError("year not found", HTTP_STATUS.NOT_FOUND);
-    }
+    return this.dataSource.transaction(async (manager) => {
+      const expenseRepo = manager.getRepository(Expense);
+      const monthRepo = manager.getRepository(Month);
+      const yearRepo = manager.getRepository(Year);
+      const userRepo = manager.getRepository(Users);
 
-    const newExpense = this.expenseRepo.create({
-      ...data,
-      userId: userId,
+      const [user, expense, month, year] = await Promise.all([
+        userRepo.findOneBy({ id: userId }),
+        expenseRepo.findOneBy({ expenseName: data.expenseName }),
+        monthRepo.findOneBy({ id: data.monthId }),
+        yearRepo.findOneBy({ id: data.yearId }),
+      ]);
+
+      if (!user) {
+        throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      if (expense) {
+        throw new AppError(
+          "Expense's name cannot be duplicate",
+          HTTP_STATUS.CONFLICT,
+        );
+      }
+
+      if (!month) {
+        throw new AppError("Month not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      if (!year) {
+        throw new AppError("year not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      await userRepo.decrement({ id: userId }, "balance", Number(data.ammount));
+      const balanceUser = await userRepo.findOneByOrFail({ id: userId });
+
+      if (Number(balanceUser.balance) < 0) {
+        throw new AppError("Not enough balance", HTTP_STATUS.BAD_REQUEST);
+      }
+
+      const newExpense = expenseRepo.create({
+        ...data,
+        userId: userId,
+      });
+      await expenseRepo.save(newExpense);
+
+      return { data: newExpense };
     });
-    await this.expenseRepo.save(newExpense);
-
-    return { data: newExpense };
   };
 
   updateExpense = async (
@@ -45,36 +67,71 @@ export class ExpenseService {
     userId: string,
     data: UpdateExpenseInput,
   ) => {
-    const [expense, expenseExist, month, year] = await Promise.all([
-      this.expenseRepo.findOne({ where: { id, userId: userId } }),
-      data.expenseName
-        ? this.expenseRepo.findOneBy({ expenseName: data.expenseName })
-        : undefined,
-      data.monthId ? this.monthRepo.findOneBy({ id: data.monthId }) : undefined,
-      data.yearId ? this.yearRepo.findOneBy({ id: data.yearId }) : undefined,
-    ]);
+    return this.dataSource.transaction(async (manager) => {
+      const expenseRepo = manager.getRepository(Expense);
+      const monthRepo = manager.getRepository(Month);
+      const yearRepo = manager.getRepository(Year);
+      const userRepo = manager.getRepository(Users);
 
-    if (!expense) {
-      throw new AppError("Data not found", HTTP_STATUS.NOT_FOUND);
-    }
-    if (expenseExist && expenseExist.id !== id) {
-      throw new AppError(
-        "Expense's name cannot be duplicate",
-        HTTP_STATUS.CONFLICT,
-      );
-    }
-    if (!month && data.monthId !== undefined) {
-      throw new AppError("month not found", HTTP_STATUS.NOT_FOUND);
-    }
-    if (!year && data.yearId !== undefined) {
-      throw new AppError("year not found", HTTP_STATUS.NOT_FOUND);
-    }
+      const [user, expense, expenseExist, month, year] = await Promise.all([
+        userRepo.findOneBy({ id: userId }),
+        expenseRepo.findOne({ where: { id, userId: userId } }),
+        data.expenseName
+          ? expenseRepo.findOneBy({ expenseName: data.expenseName })
+          : undefined,
+        data.monthId ? monthRepo.findOneBy({ id: data.monthId }) : undefined,
+        data.yearId ? yearRepo.findOneBy({ id: data.yearId }) : undefined,
+      ]);
 
-    const updated = await this.expenseRepo.save({
-      ...expense,
-      ...data,
+      if (!user) {
+        throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      if (!expense) {
+        throw new AppError("Data not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      if (expenseExist && expenseExist.id !== id) {
+        throw new AppError(
+          "Expense's name cannot be duplicate",
+          HTTP_STATUS.CONFLICT,
+        );
+      }
+
+      if (!month && data.monthId !== undefined) {
+        throw new AppError("month not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      if (!year && data.yearId !== undefined) {
+        throw new AppError("year not found", HTTP_STATUS.NOT_FOUND);
+      }
+
+      if (data.ammount !== undefined) {
+        const ammount = Number(data.ammount) - Number(expense.ammount);
+
+        if (ammount > 0) {
+          await userRepo.decrement({ id: userId }, "balance", ammount);
+          const balanceUser = await userRepo.findOneByOrFail({ id: userId });
+
+          if (balanceUser.balance < 0) {
+            throw new AppError("Not enough balance", HTTP_STATUS.BAD_REQUEST);
+          }
+        } else if (ammount < 0) {
+          await userRepo.increment(
+            { id: userId },
+            "balance",
+            Math.abs(ammount),
+          );
+        }
+      }
+
+      const updated = await expenseRepo.save({
+        ...expense,
+        ...data,
+      });
+
+      return { data: updated };
     });
-    return { data: updated };
   };
 
   deleteExpense = async (id: string, userId: string) => {
