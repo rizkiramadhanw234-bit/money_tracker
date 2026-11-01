@@ -29,17 +29,6 @@ export class UserController extends BaseController {
     }
   };
 
-  updateEmail = async (req: Request, res: Response): Promise<void> => {
-    try {
-      const { userId } = req.user as { userId: string };
-      const { email } = req.body as { email: string };
-      const { data } = await this.userService.updateEmail(userId, email);
-      res.status(200).json({ message: "User email updated", data });
-    } catch (error) {
-      this.handleError(res, error);
-    }
-  };
-
   updatePassword = async (req: Request, res: Response): Promise<void> => {
     try {
       const { userId } = req.user as { userId: string };

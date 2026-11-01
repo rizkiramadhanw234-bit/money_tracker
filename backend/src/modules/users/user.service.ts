@@ -39,20 +39,6 @@ export class UserService {
     return { data: updated.name };
   };
 
-  updateEmail = async (userId: string, email: string) => {
-    const user = await this.userRepo.findOneBy({ id: userId });
-    if (!user) {
-      throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
-    }
-
-    const updated = await this.userRepo.save({
-      ...user,
-      email: email,
-    });
-
-    return { data: updated.email };
-  };
-
   updatePassword = async (userId: string, password: string) => {
     const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
