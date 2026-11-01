@@ -3,7 +3,7 @@ import { z } from "zod";
 export const expenseSchema = z.object({
   date: z.coerce.date(),
   expenseName: z.string().min(1, "Expense cannot be empty"),
-  qty: z.coerce.number().int().min(0),
+  description: z.string().min(1, "Expense cannot be empty"),
   ammount: z.coerce.number().min(1, "Ammount cannot be empty"),
   monthId: z.string().uuid(),
   yearId: z.string().uuid(),
