@@ -68,6 +68,7 @@ export class AuthService {
     ]);
 
     if (!otpCode || otpCode.expiredAt < new Date()) {
+      await this.otpRepo.delete(otpCode.id);
       throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
     }
 
