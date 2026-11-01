@@ -49,7 +49,7 @@ export class AuthService {
       throw new AppError("failed send OTP", HTTP_STATUS.BAD_REQUEST);
     }
 
-    return { data: randomOtp };
+    return;
   };
 
   verifyOtp = async (

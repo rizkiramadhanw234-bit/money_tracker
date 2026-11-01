@@ -13,8 +13,8 @@ export class AuthController extends BaseController {
         email: string;
         password: string;
       };
-      const { data } = await this.authService.loginUser(email, password);
-      res.status(200).json({ message: "Code OTP sent", data });
+      await this.authService.loginUser(email, password);
+      res.status(200).json({ message: "Code OTP sent" });
     } catch (error) {
       this.handleError(res, error);
     }
