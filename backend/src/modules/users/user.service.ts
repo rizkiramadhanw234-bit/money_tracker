@@ -77,6 +77,20 @@ export class UserService {
     return;
   };
 
+  addBalance = async (userId: string, balance: number) => {
+    const user = await this.userRepo.findOneBy({ id: userId });
+    if (!user) {
+      throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+    }
+
+    const updated = await this.userRepo.save({
+      ...user,
+      balance: Number(balance),
+    });
+
+    return { data: updated.balance };
+  };
+
   findUserById = async (userId: string) => {
     const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {

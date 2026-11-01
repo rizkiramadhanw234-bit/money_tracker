@@ -18,6 +18,7 @@ const controller = new UserController(service);
 const router = Router();
 
 router.get("/me", authMiddleware, controller.findUserById);
+router.patch("/balance", authMiddleware, controller.addBalance);
 router.post("/", validateBody(createUserSchema), controller.createUser);
 router.patch(
   "/update-name",
