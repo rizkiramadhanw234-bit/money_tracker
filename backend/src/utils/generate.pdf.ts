@@ -3,7 +3,7 @@ import { Response } from "express";
 
 export const generateExpensePdf = (
   expenses: any[],
-  ammountTotal: number,
+  amountTotal: number,
   month: string,
   year: number,
   res: Response,
@@ -56,14 +56,14 @@ export const generateExpensePdf = (
       width: 85,
     });
     doc.text(e.expenseName, cols.name, y, { width: 230 });
-    doc.text(rupiah(e.ammount), cols.amount, y, { width: 115, align: "right" });
+    doc.text(rupiah(e.amount), cols.amount, y, { width: 115, align: "right" });
     doc.y = y + 18;
   });
 
   doc.moveDown();
   doc
     .font("Helvetica-Bold")
-    .text(`Total: ${rupiah(ammountTotal)}`, { align: "right" });
+    .text(`Total: ${rupiah(amountTotal)}`, { align: "right" });
 
   doc.end();
 };
