@@ -55,7 +55,7 @@ export class ExpenseController extends BaseController {
         month: string;
       };
       const year = Number(req.query.year);
-      const { data, ammountTotal, meta } = await this.service.findAllExpense(
+      const { data, totalAmount, meta } = await this.service.findAllExpense(
         userId,
         limit,
         offset,
@@ -65,7 +65,7 @@ export class ExpenseController extends BaseController {
       );
       res
         .status(200)
-        .json({ message: "Find all expenses", data, ammountTotal, meta });
+        .json({ message: "Find all expenses", data, totalAmount, meta });
     } catch (error) {
       this.handleError(res, error);
     }

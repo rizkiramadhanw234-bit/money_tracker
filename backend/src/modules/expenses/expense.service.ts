@@ -45,7 +45,7 @@ export class ExpenseService {
         throw new AppError("year not found", HTTP_STATUS.NOT_FOUND);
       }
 
-      await userRepo.decrement({ id: userId }, "balance", Number(data.ammount));
+      await userRepo.decrement({ id: userId }, "balance", Number(data.amount));
       const balanceUser = await userRepo.findOneByOrFail({ id: userId });
 
       if (Number(balanceUser.balance) < 0) {
@@ -106,8 +106,8 @@ export class ExpenseService {
         throw new AppError("year not found", HTTP_STATUS.NOT_FOUND);
       }
 
-      if (data.ammount !== undefined) {
-        const ammount = Number(data.ammount) - Number(expense.ammount);
+      if (data.amount !== undefined) {
+        const ammount = Number(data.amount) - Number(expense.amount);
 
         if (ammount > 0) {
           await userRepo.decrement({ id: userId }, "balance", ammount);
@@ -172,15 +172,18 @@ export class ExpenseService {
       throw new AppError("Data is empty", HTTP_STATUS.NOT_FOUND);
     }
 
-    const totalAmmount = expenses.reduce((sum, data) => sum + data.ammount, 0);
-    const ammountTotal = Number(totalAmmount);
+    const totalAmount = expenses.reduce(
+      (sum, data) => sum + Number(data.amount),
+      0,
+    );
+
     const dataExpense = expenses.map((data) => ({
       ...data,
-      ammount: Number(data.ammount),
+      amount: Number(data.amount),
     }));
     return {
       data: dataExpense,
-      ammountTotal,
+      totalAmount,
       meta: { total, limit, offset },
     };
   };
@@ -194,9 +197,9 @@ export class ExpenseService {
     if (!expense) {
       throw new AppError("Data not found", HTTP_STATUS.NOT_FOUND);
     }
-    const ammount = Number(expense.ammount);
+    const amount = Number(expense.amount);
 
-    return { data: { ...expense, ammount } };
+    return { data: { ...expense, amount } };
   };
 
   findAllForExport = async (userId: string, month?: string, year?: number) => {
@@ -216,8 +219,8 @@ export class ExpenseService {
       throw new AppError("Data is empty", HTTP_STATUS.NOT_FOUND);
     }
 
-    const data = expenses.map((e) => ({ ...e, ammount: Number(e.ammount) }));
-    const ammountTotal = data.reduce((sum, e) => sum + e.ammount, 0);
+    const data = expenses.map((e) => ({ ...e, amount: Number(e.amount) }));
+    const ammountTotal = data.reduce((sum, e) => sum + e.amount, 0);
 
     return { data, ammountTotal };
   };

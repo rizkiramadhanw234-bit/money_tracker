@@ -19,11 +19,11 @@ export class Expense extends BaseEntity {
   @Column({ name: "expense_name", type: "varchar", length: 255 })
   expenseName: string;
 
-  @Column({ type: "varchar", length: 255 })
+  @Column({ type: "varchar", length: 255, nullable: true })
   description: string;
 
   @Column({ type: "decimal", precision: 10, scale: 2 })
-  ammount: number;
+  amount: number;
 
   @ManyToOne(() => Month, (month) => month.expense)
   @JoinColumn({ name: "month_id" })

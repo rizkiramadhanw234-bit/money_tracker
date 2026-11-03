@@ -71,7 +71,7 @@ export class UserService {
 
     const updated = await this.userRepo.save({
       ...user,
-      balance: Number(balance),
+      balance: Number(user.balance) + balance,
     });
 
     return { data: updated.balance };

@@ -12,8 +12,6 @@ export class MonthService {
   findAll = async () => {
     const months = await this.monthRepo.find({
       order: { month: "ASC" },
-      relations: { year: true },
-      select: { year: { year: true } },
     });
 
     return { data: months };
@@ -22,24 +20,17 @@ export class MonthService {
   findMonthById = async (id: string) => {
     const month = await this.monthRepo.findOne({
       where: { id },
-      relations: { year: true },
-      select: { year: { year: true } },
     });
     return { data: month };
   };
 
-  createMonth = async (month: string, yearId: string) => {
-    const [monthField, year] = await Promise.all([
-      this.monthRepo.findOneBy({ month: month }),
-      this.yearRepo.findOneBy({ id: yearId }),
-    ]);
-    if (!monthField) {
-      throw new AppError("this field is required", HTTP_STATUS.CONFLICT);
+  createMonth = async (month: string) => {
+    const monthField = await this.monthRepo.findOneBy({ month: month });
+    if (monthField) {
+      throw new AppError("Cannot duplicate month", HTTP_STATUS.CONFLICT);
     }
-    if (!year) {
-      throw new AppError("Year not found", HTTP_STATUS.NOT_FOUND);
-    }
-    const newMonth = this.monthRepo.create({ month: month, yearId: yearId });
+
+    const newMonth = this.monthRepo.create({ month: month });
     await this.monthRepo.save(newMonth);
     return { data: newMonth };
   };

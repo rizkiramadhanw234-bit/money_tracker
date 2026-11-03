@@ -9,8 +9,8 @@ export class MonthController extends BaseController {
 
   createMonth = async (req: Request, res: Response): Promise<void> => {
     try {
-      const { month, yearId } = req.body as { month: string; yearId: string };
-      const { data } = await this.service.createMonth(month, yearId);
+      const { month } = req.body as { month: string };
+      const { data } = await this.service.createMonth(month);
       res.status(201).json({ message: "Month created", data });
     } catch (error) {
       this.handleError(res, error);
