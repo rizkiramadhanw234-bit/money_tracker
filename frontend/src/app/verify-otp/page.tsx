@@ -27,7 +27,7 @@ export default function Verify() {
   const { data: email } = useFindOtpEmail();
 
   useEffect(() => {
-    if (!email) {
+    if (email === null) {
       router.push("/auth/login");
     }
   }, []);
@@ -37,21 +37,12 @@ export default function Verify() {
     otp: "",
   });
 
-  useEffect(() => {
-    if (email) {
-      setForm((prev) => ({
-        ...prev,
-        email: email,
-      }));
-    }
-  }, []);
-
-  const { mutateAsync: verify, isPending } = useVerifyOtp();
+  const { mutateAsync: verify, isPending, isError } = useVerifyOtp();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    await verify(form);
+    if (!email) return null;
+    await verify({ ...form, email });
     router.replace("/");
   };
 
@@ -61,9 +52,11 @@ export default function Verify() {
     <div className="flex h-screen items-center justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader className="flex flex-col items-center justify-center">
+          {isError && <p className="text-sm text-red-500">Invalied OTP</p>}
           <CardTitle>Verify Your Email</CardTitle>
           <CardDescription>
-            We've sent a 6-digit OTP code to {email} <br />
+            <p>We've sent a 6-digit OTP code to </p>
+            <p>{email}</p>
           </CardDescription>
         </CardHeader>
         <CardContent>
