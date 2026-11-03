@@ -1,0 +1,123 @@
+"use client";
+
+import type { AuthLoginReq, AuthJwtRes } from "@/types/auth.type";
+import { useState, useEffect } from "react";
+import { useAuthStore } from "@/stores/auth.store";
+import { useLogin } from "@/hooks/auth.hooks";
+import { useRouter } from "next/navigation";
+import { api } from "@/services/axios";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function Login() {
+  const router = useRouter();
+  const { setUser, accessToken, loading } = useAuthStore();
+  const [form, setForm] = useState<AuthLoginReq>({
+    email: "",
+    password: "",
+  });
+
+  const { mutateAsync: login, isPending, isError } = useLogin();
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await login(form);
+    router.push("/verify-otp");
+  };
+
+  useEffect(() => {
+    api
+      .post<AuthJwtRes>("/auth/refresh-token")
+      .then((res) => {
+        if (res.data.accessToken !== null) {
+          router.push("/");
+        }
+        setUser(res.data);
+      })
+      .catch(() => {
+        setUser(null);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  if (accessToken) return null;
+
+  return (
+    <div className="flex h-screen items-center justify-center">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          {isError && (
+            <p className="text-sm text-red-500">Invalid Credentials</p>
+          )}
+          <CardTitle>Login to your account</CardTitle>
+          <CardDescription>
+            Enter your email below to login to your account
+          </CardDescription>
+          <CardAction>
+            <Button variant="link">Sign Up</Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleLogin}>
+            <div className="flex flex-col gap-6">
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <div className="flex items-center">
+                  <Label htmlFor="password">Password</Label>
+                  <a
+                    href="#"
+                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                  >
+                    Forgot your password?
+                  </a>
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, password: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <Button type="submit" className="w-full">
+                {isPending ? "Loading..." : "Login"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

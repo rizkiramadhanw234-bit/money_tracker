@@ -13,3 +13,8 @@ export interface UserReq {
   email: string;
   password: string;
 }
+
+export interface UserRes {
+  message: string;
+  data: UserType;
+}

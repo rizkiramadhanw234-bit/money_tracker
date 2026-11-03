@@ -20,3 +20,8 @@ export interface AuthJwtRes {
   accessToken: string;
   data: UserType;
 }
+
+export interface OtpRes {
+  message: string;
+  data: string;
+}
