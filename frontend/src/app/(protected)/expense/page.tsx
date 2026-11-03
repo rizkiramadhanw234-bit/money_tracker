@@ -32,7 +32,11 @@ import { useFindMonths } from "@/hooks/month.hook";
 import { useFindYears } from "@/hooks/year.hook";
 import ExpenseModal from "@/components/modals/expense.modal";
 import { BsDatabaseExclamation } from "react-icons/bs";
+import { IoWalletSharp } from "react-icons/io5";
 import { Button } from "@/components/ui/button";
+import { useExportPdf } from "@/hooks/expense.hook";
+import { Spinner } from "@/components/ui/spinner";
+import { CiSearch } from "react-icons/ci";
 
 export default function Page() {
   const { data: user } = useGetUser();
@@ -90,27 +94,56 @@ export default function Page() {
     setPage(1);
   };
 
+  const { mutateAsync: exportToPdf, isPending: isExporting } = useExportPdf();
+
+  const handleExport = async () => {
+    try {
+      const blob = await exportToPdf({ month, year });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `expenses-${month || "all"}-${year || "all"}.pdf`;
+      link.click();
+
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Could not export the PDF.");
+    }
+  };
+
   return (
     <div className="p-4 mt-2">
-      <div className="pb-2 flex flex-col">
-        <h1>Welcome in, {user?.name}!</h1>
-        <p className="text-sm text-gray-500">Here's your expense review.</p>
+      <div className="pb-2 flex items-center gap-2">
+        <div className="p-2 w-10 h-10 flex items-center bg-gray-500 rounded-md">
+          <IoWalletSharp className="text-4xl text-white" />
+        </div>
+        <div>
+          <h1>Welcome in, {user?.name}!</h1>
+          <p className="text-sm text-gray-500">Here's your expense review.</p>
+        </div>
       </div>
 
-      <div className="flex items-center justify-between pb-4">
-        <p>Balance: Rp: {user?.balance.toLocaleString("id-ID")}</p>
+      <div className="flex items-center justify-between p-4 bg-gray-300 rounded-md mb-4 mt-2">
+        <div>
+          <p>Balance</p>
+          <p className="font-bold text-xl">
+            Rp: {user?.balance.toLocaleString("id-ID")}
+          </p>
+        </div>
 
         <ExpenseModal data={null} />
       </div>
 
       {/* search */}
       <div className="flex items-center gap-4 pb-2">
-        <div>
+        <div className="relative w-40">
+          <CiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <Input
-            className="w-40"
+            className="pl-9"
             onChange={handleSearch}
             value={search}
-            placeholder="search..."
+            placeholder="Search..."
           />
         </div>
 
@@ -138,8 +171,8 @@ export default function Page() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center">
-          <p>Loading...</p>
+        <div className="flex items-center justify-center pt-4">
+          <Spinner className="size-6" />
         </div>
       ) : (
         <>
@@ -162,6 +195,9 @@ export default function Page() {
             </div>
           ) : (
             <>
+              <Button variant={"outline"} onClick={handleExport}>
+                {isExporting ? "Loading..." : "Export PDF"}
+              </Button>
               <Table>
                 <TableCaption>A list of Your Expenditures.</TableCaption>
                 <TableHeader>
@@ -192,7 +228,7 @@ export default function Page() {
                   ))}
                 </TableBody>
 
-                <TableFooter>
+                <TableFooter className="bg-gray-300">
                   <TableRow>
                     <TableCell colSpan={4}>Total</TableCell>
                     <TableCell className="text-right">

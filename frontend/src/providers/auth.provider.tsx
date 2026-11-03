@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AuthJwtRes } from "@/types/auth.type";
 import { api } from "@/services/axios";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function AuthProvider({
   children,
@@ -35,7 +36,7 @@ export default function AuthProvider({
   if (loading || !isHydrated) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <p>Loading...</p>
+        <Spinner className="size-6" />
       </div>
     );
   }

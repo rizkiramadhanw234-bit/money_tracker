@@ -38,3 +38,11 @@ export async function findExpenseById(id: string) {
   const res = await api.get<{ data: ExpenseType }>(`/expense/${id}`);
   return res.data.data;
 }
+
+export async function exportPdf(month: string, year: number): Promise<Blob> {
+  const res = await api.get<Blob>("/expense/export", {
+    params: { month, year },
+    responseType: "blob",
+  });
+  return res.data;
+}

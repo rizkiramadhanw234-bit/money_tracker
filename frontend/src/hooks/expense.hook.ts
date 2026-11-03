@@ -6,6 +6,7 @@ import {
   findAllExpenses,
   updateExpense,
   findExpenseById,
+  exportPdf,
 } from "@/services/expense.service";
 import { userKeys } from "./user.hook";
 
@@ -25,6 +26,8 @@ const expenseKeys = {
     ] as const,
 
   detail: (id: string) => [...expenseKeys.expense, "detail", { id }] as const,
+  export: (month: string, year: number) =>
+    [...expenseKeys.expense, "export", { month, year }] as const,
 };
 
 export function useCreateExpense() {
@@ -93,5 +96,12 @@ export function useFindExpenseById(id: string) {
     queryFn: async () => {
       return await findExpenseById(id);
     },
+  });
+}
+
+export function useExportPdf() {
+  return useMutation({
+    mutationFn: ({ month, year }: { month: string; year: number }) =>
+      exportPdf(month, year),
   });
 }

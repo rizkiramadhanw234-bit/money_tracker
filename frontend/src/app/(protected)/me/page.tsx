@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { useLogout } from "@/hooks/auth.hooks";
 import { useRouter } from "next/navigation";
 import BalanceModal from "@/components/modals/balance.modal";
+import { MdOutlineLogout } from "react-icons/md";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Page() {
   const router = useRouter();
@@ -37,7 +39,7 @@ export default function Page() {
     <div className="p-4 mt-2">
       {isLoading ? (
         <div className="flex items-center justify-center h-screen">
-          <p>Loading...</p>
+          <Spinner className="size-6" />
         </div>
       ) : (
         <Card>
@@ -63,6 +65,7 @@ export default function Page() {
           <CardFooter className="flex gap-2 items-center">
             <Button>Change Password</Button>
             <Button variant="destructive" onClick={handleLogout}>
+              <MdOutlineLogout />
               {isPending ? "Loading..." : "Logout"}
             </Button>
           </CardFooter>
