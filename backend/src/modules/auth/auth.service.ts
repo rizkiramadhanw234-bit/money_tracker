@@ -153,13 +153,13 @@ export class AuthService {
       relations: { user: true },
     });
 
+    if (!token) {
+      throw new AppError("Unauthorized", HTTP_STATUS.UNAUTHORIZED);
+    }
+
     const user = token.user;
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
-    }
-
-    if (!token) {
-      throw new AppError("Unauthorized", HTTP_STATUS.UNAUTHORIZED);
     }
 
     if (token.expiredAt < new Date()) {

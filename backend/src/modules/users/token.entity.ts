@@ -22,7 +22,7 @@ export class RefreshToken extends BaseEntity {
   @Column({ name: "user_id", type: "varchar", length: 36 })
   userId: string;
 
-  @Column({ name: "refresh_token", type: "varchar", length: 255 })
+  @Column({ name: "refresh_token", type: "varchar", length: 255, unique: true })
   refreshToken: string;
 
   @Column({ name: "expired_at", type: "timestamp" })
