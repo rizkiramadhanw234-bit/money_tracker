@@ -14,7 +14,24 @@ export class AuthController extends BaseController {
         password: string;
       };
       await this.authService.loginUser(email, password);
+
+      res.cookie("email", email, {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 5,
+        secure: process.env.NODE_ENV === "production",
+      });
       res.status(200).json({ message: "Code OTP sent" });
+    } catch (error) {
+      this.handleError(res, error);
+    }
+  };
+
+  findOtpEmail = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email } = req.cookies as { email: string };
+      const { data } = await this.authService.findOtpEmail(email);
+      res.status(200).json({ message: "Find otp email", data });
     } catch (error) {
       this.handleError(res, error);
     }
@@ -31,12 +48,20 @@ export class AuthController extends BaseController {
           req.headers["user-agent"] as string,
         );
 
+      res.clearCookie("email", {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 5,
+        secure: process.env.NODE_ENV === "production",
+      });
+
       res.cookie("refreshToken", tokenRandomString, {
         httpOnly: true,
         sameSite: "lax",
         maxAge: 1000 * 60 * 60 * 24 * 7,
         secure: process.env.NODE_ENV === "production",
       });
+
       res.status(200).json({ message: "user logged in", accessToken, data });
     } catch (error) {
       this.handleError(res, error);

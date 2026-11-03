@@ -17,6 +17,8 @@ const controller = new AuthController(service);
 
 const router = Router();
 
+router.get("/otp", controller.findOtpEmail);
+
 router.post("/login", controller.loginUser);
 router.post("/verify", controller.verifyOtp);
 router.post("/logout", controller.logoutUser);

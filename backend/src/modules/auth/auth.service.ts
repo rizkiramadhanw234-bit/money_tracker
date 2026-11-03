@@ -52,6 +52,25 @@ export class AuthService {
     return;
   };
 
+  findOtpEmail = async (email: string) => {
+    const otp = email
+      ? await this.otpRepo.findOne({
+          where: { email: email },
+          order: { createdAt: "DESC" },
+        })
+      : null;
+
+    if (!otp) {
+      throw new AppError("Otp not found", HTTP_STATUS.NOT_FOUND);
+    }
+
+    if (otp.expiredAt < new Date()) {
+      throw new AppError("Otp expired", HTTP_STATUS.NOT_FOUND);
+    }
+
+    return { data: otp.email };
+  };
+
   verifyOtp = async (
     email: string,
     otp: string,
@@ -79,6 +98,7 @@ export class AuthService {
       await this.otpRepo.delete(otpCode.id);
       throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
     }
+    await this.otpRepo.delete(otpCode.id);
 
     await this.userRepo.save({
       ...user,
