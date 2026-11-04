@@ -45,7 +45,7 @@ export default function BalanceModal({ balance }: Props) {
         <DialogContent className="sm:max-w-sm">
           <form onSubmit={handleSubmit}>
             <DialogHeader>
-              <DialogTitle>Edit profile</DialogTitle>
+              <DialogTitle>Add Balance</DialogTitle>
               <DialogDescription>
                 Make changes to your balance here. Click save when you&apos;re
                 done.
