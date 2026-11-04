@@ -250,6 +250,14 @@ export class AuthService {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }
 
+    const oldPassword = await bcrypt.compare(password, user.password);
+    if (oldPassword) {
+      throw new AppError(
+        "Password cannot be the same as previous one",
+        HTTP_STATUS.BAD_REQUEST,
+      );
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
     await this.userRepo.save({
       ...user,
