@@ -1,0 +1,33 @@
+name: money-tracker
+
+services:
+  backend:
+    container_name: tracker-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    env_file: ./backend/.env
+    ports:
+      - "127.0.0.1:5000:5000"
+    networks:
+      - shared
+
+  frontend:
+    container_name: tracker-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: https://api-tracker.kudukuats.web.id
+    restart: unless-stopped
+    env_file: ./frontend/.env
+    ports:
+      - "127.0.0.1:3001:3001"
+    networks:
+      - shared
+
+networks:
+  shared:
+    external: true
+    name: shared-net
