@@ -44,7 +44,7 @@ export default function Verify() {
     e.preventDefault();
     if (!email) return null;
     await verify({ ...form, email });
-    router.replace("/");
+    router.replace("/new-password");
   };
 
   if (isLoading) {
@@ -97,7 +97,7 @@ export default function Verify() {
 
             <div className="pt-4 flex flex-col gap-2 items-center">
               <Button type="submit" className="w-full">
-                {isPending ? "Loading" : "Verify"}
+                {isPending ? "Loading..." : "Verify"}
               </Button>
 
               <div className="flex items-center">

@@ -63,7 +63,9 @@ export default function Page() {
             </div>
           </CardContent>
           <CardFooter className="flex gap-2 items-center">
-            <Button>Change Password</Button>
+            <Button onClick={() => router.push("/auth/reset-password")}>
+              Change Password
+            </Button>
             <Button variant="destructive" onClick={handleLogout}>
               <MdOutlineLogout />
               {isPending ? "Loading..." : "Logout"}

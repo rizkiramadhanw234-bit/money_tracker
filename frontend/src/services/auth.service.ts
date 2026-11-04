@@ -1,15 +1,14 @@
 import { api } from "./axios";
 import type {
   AuthLoginReq,
-  AuthLoginRes,
   AuthVerifyOtpReq,
   AuthJwtRes,
   OtpRes,
 } from "@/types/auth.type";
 
 export async function loginService(data: AuthLoginReq) {
-  const res = await api.post<AuthLoginRes>("/auth/login", data);
-  return res.data.data;
+  const res = await api.post("/auth/login", data);
+  return res.data;
 }
 
 export async function findOtpEmail() {
@@ -24,5 +23,15 @@ export async function verifyOtpService(data: AuthVerifyOtpReq) {
 
 export async function logoutService() {
   const res = await api.post("/auth/logout");
+  return res.data;
+}
+
+export async function resetPasswordOtp(email: string) {
+  const res = await api.post("/auth/reset-password", { email });
+  return res.data;
+}
+
+export async function newPassword(password: string) {
+  const res = await api.patch("/auth/new-password", { password });
   return res.data;
 }
