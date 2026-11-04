@@ -1,11 +1,14 @@
 import { Router } from "express";
 import { AppDataSource } from "../../configs/db.js";
 import { Users } from "../users/user.entity.js";
-import { RefreshToken } from "../users/token.entity.js";
-import { Session } from "../users/session.entity.js";
-import { OtpCode } from "../users/otp.entity.js";
+import { RefreshToken } from "./token.entity.js";
+import { Session } from "./session.entity.js";
+import { OtpCode } from "./otp.entity.js";
 import { AuthService } from "./auth.service.js";
 import { AuthController } from "./auth.controller.js";
+import { validateBody } from "../../middlewares/zod.middleware.js";
+import { updatePasswordSchema } from "../users/user.validation.js";
+import { authMiddleware } from "../../middlewares/auth.middleware.js";
 
 const service = new AuthService(
   AppDataSource.getRepository(Users),
@@ -23,5 +26,13 @@ router.post("/login", controller.loginUser);
 router.post("/verify", controller.verifyOtp);
 router.post("/logout", controller.logoutUser);
 router.post("/refresh-token", controller.refreshToken);
+
+router.post("/reset-password", controller.resetPasswordOtp);
+router.post(
+  "/new-password",
+  authMiddleware,
+  validateBody(updatePasswordSchema),
+  controller.newPassword,
+);
 
 export default router;

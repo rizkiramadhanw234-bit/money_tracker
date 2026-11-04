@@ -1,5 +1,5 @@
 import { BaseEntity } from "../../entities/base.entity.js";
-import { Users } from "./user.entity.js";
+import { Users } from "../users/user.entity.js";
 import { Entity, Column, ManyToOne, JoinColumn, Relation } from "typeorm";
 
 @Entity("otp_code")
@@ -22,4 +22,7 @@ export class OtpCode extends BaseEntity {
 
   @Column({ name: "is_verified", type: "boolean", nullable: true })
   isVerified: boolean;
+
+  @Column({ type: "int", nullable: true })
+  attempt: number;
 }

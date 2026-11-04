@@ -1,5 +1,5 @@
 import { BaseEntity } from "../../entities/base.entity.js";
-import { Users } from "./user.entity.js";
+import { Users } from "../users/user.entity.js";
 import { Session } from "./session.entity.js";
 import {
   Entity,

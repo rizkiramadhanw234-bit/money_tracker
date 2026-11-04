@@ -62,7 +62,7 @@ export class AuthController extends BaseController {
         secure: process.env.NODE_ENV === "production",
       });
 
-      res.status(200).json({ message: "user logged in", accessToken, data });
+      res.status(200).json({ message: "Code OTP verified", accessToken, data });
     } catch (error) {
       this.handleError(res, error);
     }
@@ -98,6 +98,35 @@ export class AuthController extends BaseController {
         secure: process.env.NODE_ENV === "production",
       });
       res.status(200).json({ message: "User logged out" });
+    } catch (error) {
+      this.handleError(res, error);
+    }
+  };
+
+  resetPasswordOtp = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email } = req.body as { email: string };
+      await this.authService.resetPasswordOtp(email);
+
+      console.log(email);
+      res.cookie("email", email, {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 5,
+        secure: process.env.NODE_ENV === "production",
+      });
+      res.status(200).json({ message: "Code OTP sent" });
+    } catch (error) {
+      this.handleError(res, error);
+    }
+  };
+
+  newPassword = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { userId } = req.user as { userId: string };
+      const { password } = req.body as { password: string };
+      await this.authService.newPassword(userId, password);
+      res.status(200).json({ message: "Password updated" });
     } catch (error) {
       this.handleError(res, error);
     }
