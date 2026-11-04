@@ -1,5 +1,5 @@
 import { BaseEntity } from "../../entities/base.entity.js";
-import { Users } from "./user.entity.js";
+import { Users } from "../users/user.entity.js";
 import { RefreshToken } from "./token.entity.js";
 import { Entity, Column, ManyToOne, JoinColumn, Relation } from "typeorm";
 

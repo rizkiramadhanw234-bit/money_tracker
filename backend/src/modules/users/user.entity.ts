@@ -1,7 +1,7 @@
 import { BaseEntity } from "../../entities/base.entity.js";
 import { Entity, Column, OneToMany, Relation } from "typeorm";
-import { RefreshToken } from "./token.entity.js";
-import { Session } from "./session.entity.js";
+import { RefreshToken } from "../auth/token.entity.js";
+import { Session } from "../auth/session.entity.js";
 
 @Entity("users")
 export class Users extends BaseEntity {

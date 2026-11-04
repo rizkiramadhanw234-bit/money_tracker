@@ -1,8 +1,8 @@
 import { Repository } from "typeorm";
 import { Users } from "../users/user.entity.js";
-import { RefreshToken } from "../users/token.entity.js";
-import { Session } from "../users/session.entity.js";
-import { OtpCode } from "../users/otp.entity.js";
+import { RefreshToken } from "./token.entity.js";
+import { Session } from "./session.entity.js";
+import { OtpCode } from "./otp.entity.js";
 import { sendOtp } from "../../configs/nodemailer.js";
 import { AppError, HTTP_STATUS } from "../../utils/app.error.js";
 import jwt from "jsonwebtoken";
@@ -46,6 +46,7 @@ export class AuthService {
     try {
       await sendOtp(email, randomOtp);
     } catch (error) {
+      await this.otpRepo.delete(generateOtp.id);
       throw new AppError("failed send OTP", HTTP_STATUS.BAD_REQUEST);
     }
 
@@ -207,6 +208,54 @@ export class AuthService {
     }
 
     await this.tokenRepo.delete(token.id);
+    return;
+  };
+
+  resetPasswordOtp = async (email: string) => {
+    const user = await this.userRepo.findOneBy({ email });
+    if (!user) {
+      throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+    }
+
+    const randomOtp = crypto.randomInt(100000, 1000000).toString();
+    const hashedOtp = crypto
+      .createHash("sha256")
+      .update(randomOtp)
+      .digest("hex");
+
+    const generateOtp = this.otpRepo.create({
+      userId: user.id,
+      email: email,
+      otpHashed: hashedOtp,
+      expiredAt: new Date(Date.now() + 1000 * 60 * 5),
+    });
+    await this.otpRepo.save(generateOtp);
+
+    try {
+      await sendOtp(email, randomOtp);
+    } catch (error) {
+      await this.otpRepo.delete(generateOtp.id);
+      throw new AppError("Failed send code OTP", HTTP_STATUS.BAD_REQUEST);
+    }
+
+    return;
+  };
+
+  newPassword = async (userId: string, password: string) => {
+    const user = await this.userRepo.findOne({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await this.userRepo.save({
+      ...user,
+      password: hashedPassword,
+    });
+
     return;
   };
 }
