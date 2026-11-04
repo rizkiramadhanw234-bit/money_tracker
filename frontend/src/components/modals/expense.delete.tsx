@@ -20,7 +20,7 @@ interface Props {
 }
 export default function DeleteExpense({ id }: Props) {
   const [open, isOpen] = useState(false);
-  const { mutateAsync: deleteData } = useDeleteExpense(id);
+  const { mutateAsync: deleteData, isPending } = useDeleteExpense(id);
 
   const handleDelete = async () => {
     await deleteData();
@@ -38,7 +38,9 @@ export default function DeleteExpense({ id }: Props) {
             <DrawerDescription>This action cannot be undone.</DrawerDescription>
           </DrawerHeader>
           <DrawerFooter>
-            <Button onClick={handleDelete}>Submit</Button>
+            <Button onClick={handleDelete}>
+              {isPending ? "Loading..." : "Submit"}
+            </Button>
             <DrawerClose render={<Button variant="outline" />}>
               Cancel
             </DrawerClose>
