@@ -30,7 +30,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const { mutateAsync: createUser, isPending } = useCreateUser();
+  const { mutateAsync: createUser, isPending, isError } = useCreateUser();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,9 +49,7 @@ export default function Register() {
     try {
       await createUser(result.data);
       router.push("/auth/login");
-    } catch (error) {
-      alert("This email has been taken.");
-    }
+    } catch (error) {}
   };
 
   return (
@@ -98,6 +96,11 @@ export default function Register() {
                 />
                 {fieldErrors.email && (
                   <p className="text-red-500">{fieldErrors.email}</p>
+                )}
+                {isError && (
+                  <p className="text-red-500 text-sm">
+                    This email has been taken.
+                  </p>
                 )}
               </div>
 

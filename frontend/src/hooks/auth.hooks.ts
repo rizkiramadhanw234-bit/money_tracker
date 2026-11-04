@@ -3,6 +3,8 @@ import {
   findOtpEmail,
   verifyOtpService,
   logoutService,
+  resetPasswordOtp,
+  newPassword,
 } from "@/services/auth.service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -68,6 +70,31 @@ export function useLogout() {
     },
     onSuccess: () => {
       setClear();
+    },
+  });
+}
+
+export function useResetPasswordOtp() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (email: string) => {
+      return await resetPasswordOtp(email);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: authKeys.auth });
+    },
+  });
+}
+
+export function useNewPassword() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (password: string) => {
+      return await newPassword(password);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: authKeys.auth });
     },
   });
 }
