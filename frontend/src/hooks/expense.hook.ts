@@ -67,6 +67,7 @@ export function useDeleteExpense(id: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: expenseKeys.expense });
+      queryClient.invalidateQueries({ queryKey: userKeys.user });
     },
   });
 }

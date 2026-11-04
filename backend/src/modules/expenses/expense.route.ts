@@ -6,10 +6,12 @@ import { ExpenseController } from "./expense.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { validateBody } from "../../middlewares/zod.middleware.js";
 import { createExpenseSchema, updateExpenseSchema } from "./validation.js";
+import { Users } from "../users/user.entity.js";
 
 const service = new ExpenseService(
   AppDataSource,
   AppDataSource.getRepository(Expense),
+  AppDataSource.getRepository(Users),
 );
 const controller = new ExpenseController(service);
 

@@ -10,6 +10,7 @@ export class ExpenseService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly expenseRepo: Repository<Expense>,
+    private readonly userRepo: Repository<Users>,
   ) {}
 
   createExpense = async (userId: string, data: CreateExpenseInput) => {
@@ -142,6 +143,7 @@ export class ExpenseService {
       throw new AppError("Data not found", HTTP_STATUS.NOT_FOUND);
     }
     await this.expenseRepo.delete(id);
+    await this.userRepo.increment({ id: userId }, "balance", expense.amount);
     return;
   };
 
