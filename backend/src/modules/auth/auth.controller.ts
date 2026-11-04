@@ -108,7 +108,6 @@ export class AuthController extends BaseController {
       const { email } = req.body as { email: string };
       await this.authService.resetPasswordOtp(email);
 
-      console.log(email);
       res.cookie("email", email, {
         httpOnly: true,
         sameSite: "lax",
