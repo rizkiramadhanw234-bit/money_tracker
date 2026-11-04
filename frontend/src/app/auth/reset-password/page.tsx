@@ -53,7 +53,7 @@ export default function Page() {
             </div>
             <div className="pt-4">
               <Button type="submit" className="w-full">
-                {isPending ? "Loading" : " Confirm"}
+                {isPending ? "Loading..." : " Confirm"}
               </Button>
             </div>
           </form>
