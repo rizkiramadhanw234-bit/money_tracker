@@ -28,7 +28,7 @@ router.post("/logout", controller.logoutUser);
 router.post("/refresh-token", controller.refreshToken);
 
 router.post("/reset-password", controller.resetPasswordOtp);
-router.post(
+router.patch(
   "/new-password",
   authMiddleware,
   validateBody(updatePasswordSchema),
