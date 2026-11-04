@@ -206,7 +206,7 @@ export default function Page() {
                     <TableHead className="w-10">Date</TableHead>
                     <TableHead>Expenditure</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
-                    <TableHead className="text-right">Detail</TableHead>
+                    <TableHead className="text-right w-10">Detail</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -221,7 +221,7 @@ export default function Page() {
                       <TableCell className="text-right">
                         Rp: {data.amount.toLocaleString("id-ID")}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right w-10">
                         <ExpenseDetail data={data} />
                       </TableCell>
                     </TableRow>
