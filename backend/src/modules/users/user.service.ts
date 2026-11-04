@@ -18,6 +18,7 @@ export class UserService {
     const newUser = this.userRepo.create({
       ...data,
       password: hashedPassword,
+      isVerified: false,
     });
     await this.userRepo.save(newUser);
 

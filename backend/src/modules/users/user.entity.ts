@@ -20,7 +20,7 @@ export class Users extends BaseEntity {
   @Column({ name: "last_login", type: "timestamp", nullable: true })
   lastLogin: Date;
 
-  @Column({ name: "is_verified", type: "boolean", nullable: true })
+  @Column({ name: "is_verified", type: "boolean", default: false })
   isVerified: boolean;
 
   //   relation
