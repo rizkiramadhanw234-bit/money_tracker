@@ -119,7 +119,7 @@ export default function Page() {
           <IoWalletSharp className="text-4xl text-white" />
         </div>
         <div>
-          <h1>Welcome in, {user?.name}!</h1>
+          <h1>Welcome in, {user?.name ?? "..."}!</h1>
           <p className="text-sm text-gray-500">Here's your expense review.</p>
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function Page() {
         <div>
           <p>Balance</p>
           <p className="font-bold text-xl">
-            Rp: {user?.balance.toLocaleString("id-ID")}
+            Rp: {user?.balance.toLocaleString("id-ID") ?? "..."}
           </p>
         </div>
 
