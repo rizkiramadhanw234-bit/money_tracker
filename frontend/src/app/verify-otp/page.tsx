@@ -21,10 +21,11 @@ import { useVerifyOtp } from "@/hooks/auth.hooks";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Verify() {
   const router = useRouter();
-  const { data: email } = useFindOtpEmail();
+  const { data: email, isLoading } = useFindOtpEmail();
 
   useEffect(() => {
     if (email === null) {
@@ -46,13 +47,21 @@ export default function Verify() {
     router.replace("/");
   };
 
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <Spinner className="size-6" />
+      </div>
+    );
+  }
+
   if (!email) return null;
 
   return (
     <div className="flex h-screen items-center justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader className="flex flex-col items-center justify-center">
-          {isError && <p className="text-sm text-red-500">Invalied OTP</p>}
+          {isError && <p className="text-sm text-red-500">Invalid OTP</p>}
           <CardTitle>Verify Your Email</CardTitle>
           <CardDescription>
             <p>We've sent a 6-digit OTP code to </p>

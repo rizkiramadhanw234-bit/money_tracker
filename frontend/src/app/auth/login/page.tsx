@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useLogin } from "@/hooks/auth.hooks";
 import { useRouter } from "next/navigation";
 import { api } from "@/services/axios";
+import { FaArrowRightToBracket } from "react-icons/fa6";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { IoWallet } from "react-icons/io5";
 
 export default function Login() {
   const router = useRouter();
@@ -63,6 +65,12 @@ export default function Login() {
   return (
     <div className="flex h-screen items-center justify-center">
       <Card className="w-full max-w-sm">
+        <div className="px-4 flex flex-col items-center justify-center pb-2">
+          <div className="p-1 w-13 h-13 rounded-md bg-gray-500 flex items-center justify-center">
+            <IoWallet className="text-4xl text-white" />
+          </div>
+          <p className="font-bold text-2xl">Welcome Back!</p>
+        </div>
         <CardHeader>
           {isError && (
             <p className="text-sm text-red-500">Invalid Credentials</p>
@@ -72,7 +80,9 @@ export default function Login() {
             Enter your email below to login to your account
           </CardDescription>
           <CardAction>
-            <Button variant="link">Sign Up</Button>
+            <Button variant="link" onClick={() => router.push("/auth/sign-up")}>
+              Sign Up
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -113,7 +123,13 @@ export default function Login() {
 
             <div className="pt-4">
               <Button type="submit" className="w-full">
-                {isPending ? "Loading..." : "Login"}
+                {isPending ? (
+                  "Loading..."
+                ) : (
+                  <>
+                    Login <FaArrowRightToBracket />
+                  </>
+                )}
               </Button>
             </div>
           </form>
