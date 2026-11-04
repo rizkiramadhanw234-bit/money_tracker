@@ -195,13 +195,15 @@ export default function Page() {
             </div>
           ) : (
             <>
-              <Button variant={"outline"} onClick={handleExport}>
-                {isExporting ? "Loading..." : "Export PDF"}
-              </Button>
+              <div className="pb-2">
+                <Button variant={"outline"} onClick={handleExport}>
+                  {isExporting ? "Loading..." : "Export PDF"}
+                </Button>
+              </div>
               <Table>
                 <TableCaption>A list of Your Expenditures.</TableCaption>
                 <TableHeader>
-                  <TableRow>
+                  <TableRow className="bg-gray-300">
                     <TableHead className="w-10">No.</TableHead>
                     <TableHead className="w-10">Date</TableHead>
                     <TableHead>Expenditure</TableHead>
@@ -231,7 +233,7 @@ export default function Page() {
                 <TableFooter className="bg-gray-300">
                   <TableRow>
                     <TableCell colSpan={4}>Total</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right font-bold">
                       Rp: {totalAmount.toLocaleString("id-ID")}
                     </TableCell>
                   </TableRow>
