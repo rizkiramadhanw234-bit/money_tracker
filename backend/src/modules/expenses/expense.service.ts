@@ -169,14 +169,8 @@ export class ExpenseService {
       relations: { month: true, year: true },
     });
 
-    if (expenses.length === 0) {
-      throw new AppError("Data is empty", HTTP_STATUS.NOT_FOUND);
-    }
-
-    const totalAmount = expenses.reduce(
-      (sum, data) => sum + Number(data.amount),
-      0,
-    );
+    const totalAmount =
+      Number(await this.expenseRepo.sum("amount", where)) ?? 0;
 
     const dataExpense = expenses.map((data) => ({
       ...data,
