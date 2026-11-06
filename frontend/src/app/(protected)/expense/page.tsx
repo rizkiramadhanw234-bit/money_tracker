@@ -215,7 +215,9 @@ export default function Page() {
                 <TableBody>
                   {dataExpenses.map((data, i) => (
                     <TableRow key={data.id}>
-                      <TableCell className="font-medium">{i + 1}</TableCell>
+                      <TableCell className="font-medium">
+                        {offset + i + 1}
+                      </TableCell>
                       <TableCell>
                         {new Date(data.date).toLocaleDateString()}
                       </TableCell>
