@@ -167,7 +167,6 @@ export class ExpenseService {
       skip: offset,
       order: { date: "ASC" },
       relations: { month: true, year: true },
-      select: { month: { month: true }, year: { year: true } },
     });
 
     if (expenses.length === 0) {
