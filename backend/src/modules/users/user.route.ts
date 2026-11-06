@@ -8,7 +8,6 @@ import { validateBody } from "../../middlewares/zod.middleware.js";
 import {
   createUserSchema,
   updateNameSchema,
-  updateEmailSchema,
   updatePasswordSchema,
 } from "./user.validation.js";
 
@@ -19,6 +18,7 @@ const router = Router();
 
 router.get("/me", authMiddleware, controller.findUserById);
 router.patch("/balance", authMiddleware, controller.addBalance);
+router.patch("/balance-reset", authMiddleware, controller.resetBalance);
 router.post("/", validateBody(createUserSchema), controller.createUser);
 router.patch(
   "/update-name",

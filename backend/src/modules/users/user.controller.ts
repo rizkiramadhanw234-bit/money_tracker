@@ -51,6 +51,17 @@ export class UserController extends BaseController {
     }
   };
 
+  resetBalance = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { userId } = req.user as { userId: string };
+      const { balance } = req.body as { balance: number };
+      await this.userService.resetBalance(userId, balance);
+      res.status(200).json({ message: "Balance deleted" });
+    } catch (error) {
+      this.handleError(res, error);
+    }
+  };
+
   findUserById = async (req: Request, res: Response): Promise<void> => {
     try {
       const { userId } = req.user as { userId: string };
