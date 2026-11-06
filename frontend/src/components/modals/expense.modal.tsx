@@ -23,7 +23,7 @@ import { useFindMonths } from "@/hooks/month.hook";
 import { useFindYears } from "@/hooks/year.hook";
 import { useCreateExpense } from "@/hooks/expense.hook";
 import { useUpdateExpense } from "@/hooks/expense.hook";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AxiosError } from "axios";
 
 interface Props {
@@ -35,25 +35,13 @@ export default function ExpenseModal({ data }: Props) {
 
   const [open, isOpen] = useState(false);
   const [form, setForm] = useState<ExpenseReq>({
-    date: "",
-    expenseName: "",
-    amount: 0,
-    description: "",
-    monthId: "",
-    yearId: "",
+    date: data?.date ?? "",
+    expenseName: data?.expenseName ?? "",
+    amount: data?.amount ?? 0,
+    description: data?.description ?? "",
+    monthId: data?.monthId ?? "",
+    yearId: data?.yearId ?? "",
   });
-
-  useEffect(() => {
-    setForm((prev) => ({
-      ...prev,
-      date: data?.date ?? "",
-      expenseName: data?.expenseName ?? "",
-      amount: data?.amount ?? 0,
-      description: data?.description ?? "",
-      monthId: data?.monthId ?? "",
-      yearId: data?.yearId ?? "",
-    }));
-  }, []);
 
   const { mutateAsync: create, isPending: isCreatePending } =
     useCreateExpense();

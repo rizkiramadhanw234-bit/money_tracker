@@ -14,7 +14,6 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-
 import type { AuthVerifyOtpReq } from "@/types/auth.type";
 import { useFindOtpEmail } from "@/hooks/auth.hooks";
 import { useVerifyOtp } from "@/hooks/auth.hooks";
@@ -22,6 +21,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Spinner } from "@/components/ui/spinner";
+import { AxiosError } from "axios";
 
 export default function Verify() {
   const router = useRouter();
@@ -38,13 +38,28 @@ export default function Verify() {
     otp: "",
   });
 
-  const { mutateAsync: verify, isPending, isError } = useVerifyOtp();
+  useEffect(() => {
+    if (email !== null) {
+      setForm((prev) => ({
+        ...prev,
+        email: email ?? "",
+      }));
+    }
+  }, [email]);
+
+  const { mutateAsync: verify, isPending } = useVerifyOtp();
+  const [fieldError, setFieldError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email) return null;
-    await verify({ ...form, email });
-    router.replace("/new-password");
+
+    try {
+      await verify(form);
+      router.replace("/new-password");
+    } catch (error) {
+      const err = error as AxiosError<{ message: string }>;
+      setFieldError(err.response?.data.message ?? "Something went wrong");
+    }
   };
 
   if (isLoading) {
@@ -61,7 +76,7 @@ export default function Verify() {
     <div className="flex h-screen items-center justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader className="flex flex-col items-center justify-center">
-          {isError && <p className="text-sm text-red-500">Invalid OTP</p>}
+          {fieldError && <p className="text-sm text-red-500">{fieldError}</p>}
           <CardTitle>Verify Your Email</CardTitle>
           <CardDescription>
             <p>We've sent a 6-digit OTP code to </p>
