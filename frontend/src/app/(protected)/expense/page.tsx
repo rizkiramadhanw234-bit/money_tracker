@@ -240,7 +240,7 @@ export default function Page() {
                 </TableFooter>
               </Table>
 
-              <div className="pt-2">
+              <div className="pt-2 pb-17">
                 <PaginationPage
                   page={page}
                   setPage={setPage}
