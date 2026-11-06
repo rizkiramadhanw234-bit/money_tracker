@@ -19,6 +19,7 @@ import { createUserSchema } from "@/types/user.validation";
 import { LuUserRoundPlus } from "react-icons/lu";
 import Link from "next/link";
 import { FaArrowRightToBracket } from "react-icons/fa6";
+import { AxiosError } from "axios";
 
 export default function Register() {
   const router = useRouter();
@@ -30,7 +31,8 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const { mutateAsync: createUser, isPending, isError } = useCreateUser();
+  const { mutateAsync: createUser, isPending } = useCreateUser();
+  const [errorSignUp, setErrorSignUp] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,7 +51,10 @@ export default function Register() {
     try {
       await createUser(result.data);
       router.push("/auth/login");
-    } catch (error) {}
+    } catch (error) {
+      const err = error as AxiosError<{ message: string }>;
+      setErrorSignUp(err.response?.data.message ?? "Something went wrong");
+    }
   };
 
   return (
@@ -97,10 +102,8 @@ export default function Register() {
                 {fieldErrors.email && (
                   <p className="text-red-500">{fieldErrors.email}</p>
                 )}
-                {isError && (
-                  <p className="text-red-500 text-sm">
-                    This email has been taken.
-                  </p>
+                {errorSignUp && (
+                  <p className="text-red-500 text-sm">{errorSignUp}</p>
                 )}
               </div>
 

@@ -24,6 +24,7 @@ import { useFindYears } from "@/hooks/year.hook";
 import { useCreateExpense } from "@/hooks/expense.hook";
 import { useUpdateExpense } from "@/hooks/expense.hook";
 import { useState, useEffect } from "react";
+import { AxiosError } from "axios";
 
 interface Props {
   data: ExpenseType | null;
@@ -60,9 +61,12 @@ export default function ExpenseModal({ data }: Props) {
     data?.id ?? "",
   );
 
+  const [fieldError, setFieldError] = useState("");
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
+      setFieldError("");
       if (data !== null) {
         await update(form as UpdateExpense);
       } else {
@@ -70,7 +74,8 @@ export default function ExpenseModal({ data }: Props) {
       }
       isOpen(false);
     } catch (error) {
-      alert("Something went wrong");
+      const err = error as AxiosError<{ message: string }>;
+      setFieldError(err.response?.data.message ?? "Something went wrong");
     }
   };
 
@@ -85,6 +90,9 @@ export default function ExpenseModal({ data }: Props) {
         <DialogContent className="sm:max-w-sm">
           <form onSubmit={handleSubmit}>
             <DialogHeader>
+              {fieldError && (
+                <p className="text-red-500 text-sm">{fieldError}</p>
+              )}
               <DialogTitle>{data ? "Edit" : "Add Expense"}</DialogTitle>
               <DialogDescription>
                 Make changes to your expenditure here. Click save when

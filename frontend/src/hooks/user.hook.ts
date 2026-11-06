@@ -2,6 +2,7 @@ import type { UserReq } from "@/types/user.type";
 import {
   createUser,
   addBalance,
+  resetBalance,
   deleteUser,
   getUser,
   updateName,
@@ -39,6 +40,18 @@ export function useAddBalance() {
   return useMutation({
     mutationFn: async (balance: number) => {
       return await addBalance(balance);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: userKeys.user });
+    },
+  });
+}
+
+export function useResetBalance() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (balance: number) => {
+      return await resetBalance(balance);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.user });

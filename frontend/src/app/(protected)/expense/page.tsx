@@ -113,7 +113,7 @@ export default function Page() {
   };
 
   return (
-    <div className="p-4 mt-2">
+    <div className="p-2 mt-2">
       <div className="pb-2 flex items-center gap-2">
         <div className="p-2 w-10 h-10 flex items-center bg-gray-500 rounded-md">
           <IoWalletSharp className="text-4xl text-white" />
@@ -206,8 +206,8 @@ export default function Page() {
                   <TableRow className="bg-gray-300">
                     <TableHead className="w-10">No.</TableHead>
                     <TableHead className="w-10">Date</TableHead>
-                    <TableHead>Expenditure</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="w-15">Expenditure</TableHead>
+                    <TableHead className="text-right w-15">Amount</TableHead>
                     <TableHead className="text-right w-10">Detail</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -221,8 +221,8 @@ export default function Page() {
                       <TableCell>
                         {new Date(data.date).toLocaleDateString()}
                       </TableCell>
-                      <TableCell>{data.expenseName}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="w-15">{data.expenseName}</TableCell>
+                      <TableCell className="text-right w-15">
                         Rp: {data.amount.toLocaleString("id-ID")}
                       </TableCell>
                       <TableCell className="text-right w-10">

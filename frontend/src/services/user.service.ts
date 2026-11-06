@@ -16,6 +16,11 @@ export async function addBalance(balance: number) {
   return res.data;
 }
 
+export async function resetBalance(balance: number) {
+  const res = await api.patch("/user/balance-reset", { balance });
+  return res.data;
+}
+
 export async function updateName(name: string) {
   const res = await api.patch("/user/update-name", { name });
   return res.data;

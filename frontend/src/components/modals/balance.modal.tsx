@@ -66,7 +66,9 @@ export default function BalanceModal({ balance }: Props) {
             </FieldGroup>
             <DialogFooter>
               <DialogClose render={<Button variant="outline">Cancel</Button>} />
-              <Button type="submit">Save changes</Button>
+              <Button type="submit">
+                {isPending ? "Loading..." : "Save changes"}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>

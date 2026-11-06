@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation";
 import BalanceModal from "@/components/modals/balance.modal";
 import { MdOutlineLogout } from "react-icons/md";
 import { Spinner } from "@/components/ui/spinner";
+import ResetBalance from "@/components/modals/balance.reset";
 
 export default function Page() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function Page() {
   };
 
   return (
-    <div className="p-4 mt-2">
+    <div className="p-2 mt-2">
       {isLoading ? (
         <div className="flex items-center justify-center h-screen">
           <Spinner className="size-6" />
@@ -60,6 +61,7 @@ export default function Page() {
             <div className="flex items-center gap-2">
               <p>Rp: {user?.balance.toLocaleString("id-ID") ?? 0}</p>
               <BalanceModal balance={user?.balance ?? 0} />
+              <ResetBalance />
             </div>
           </CardContent>
           <CardFooter className="flex gap-2 items-center">

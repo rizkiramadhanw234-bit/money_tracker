@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { IoWallet } from "react-icons/io5";
 import Link from "next/link";
+import { AxiosError } from "axios";
 
 export default function Login() {
   const router = useRouter();
@@ -31,12 +32,18 @@ export default function Login() {
     password: "",
   });
 
-  const { mutateAsync: login, isPending, isError } = useLogin();
+  const { mutateAsync: login, isPending } = useLogin();
+  const [fieldError, setFieldError] = useState("");
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await login(form);
-    router.push("/verify-otp-login");
+    try {
+      await login(form);
+      router.push("/verify-otp-login");
+    } catch (error) {
+      const err = error as AxiosError<{ message: string }>;
+      setFieldError(err.response?.data.message ?? "Something went wrong");
+    }
   };
 
   useEffect(() => {
@@ -73,9 +80,7 @@ export default function Login() {
           <p className="font-bold text-2xl">Welcome Back!</p>
         </div>
         <CardHeader>
-          {isError && (
-            <p className="text-sm text-red-500">Invalid Credentials</p>
-          )}
+          {fieldError && <p className="text-sm text-red-500">{fieldError}</p>}
           <CardTitle>Login to your account</CardTitle>
           <CardDescription>
             Enter your email below to login to your account
