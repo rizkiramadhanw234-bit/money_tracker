@@ -9,6 +9,7 @@ import { AuthController } from "./auth.controller.js";
 import { validateBody } from "../../middlewares/zod.middleware.js";
 import { updatePasswordSchema } from "../users/user.validation.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
+import { authLimiter } from "../../middlewares/auth.limiter.js";
 
 const service = new AuthService(
   AppDataSource.getRepository(Users),
@@ -22,8 +23,8 @@ const router = Router();
 
 router.get("/otp", controller.findOtpEmail);
 
-router.post("/login", controller.loginUser);
-router.post("/verify", controller.verifyOtp);
+router.post("/login", authLimiter, controller.loginUser);
+router.post("/verify", authLimiter, controller.verifyOtp);
 router.post("/logout", controller.logoutUser);
 router.post("/refresh-token", controller.refreshToken);
 
