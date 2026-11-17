@@ -11,7 +11,13 @@ export class Users extends BaseEntity {
   @Column({ type: "varchar", length: 100 })
   email: string;
 
-  @Column({ type: "varchar", length: 255 })
+  @Column({ type: "boolean", default: false })
+  emailVerified: boolean;
+
+  @Column({ type: "varchar", length: 255, nullable: true })
+  image: string;
+
+  @Column({ type: "varchar", length: 255, nullable: true })
   password: string;
 
   @Column({ type: "decimal", precision: 10, scale: 2, default: 0 })
@@ -22,6 +28,9 @@ export class Users extends BaseEntity {
 
   @Column({ name: "is_verified", type: "boolean", default: false })
   isVerified: boolean;
+
+  @Column({ type: "varchar", length: 100, nullable: true })
+  provider: string;
 
   //   relation
   @OneToMany(() => RefreshToken, (token) => token.user)

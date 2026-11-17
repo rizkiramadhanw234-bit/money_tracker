@@ -92,7 +92,9 @@ export class UserService {
   };
 
   findUserById = async (userId: string) => {
-    const user = await this.userRepo.findOneBy({ id: userId });
+    const user = userId
+      ? await this.userRepo.findOneBy({ id: userId })
+      : undefined;
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
     }

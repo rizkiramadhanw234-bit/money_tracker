@@ -7,6 +7,9 @@ import path from "node:path";
 import helmet from "helmet";
 
 import { dbConnection } from "./configs/db.js";
+import { toNodeHandler } from "better-auth/node";
+import { authConfig } from "./configs/db.js";
+
 // routes
 import userRouter from "./modules/users/user.route.js";
 import authRouter from "./modules/auth/auth.route.js";
@@ -17,12 +20,14 @@ import expenseRouter from "./modules/expenses/expense.route.js";
 dbConnection();
 const app = express();
 
+app.use(cors({ origin: process.env.FRONTEND, credentials: true }));
+
+app.all("/api/oauth/*splat", toNodeHandler(authConfig));
 app.use(compression());
 app.use(cookeParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(cors({ origin: process.env.FRONTEND, credentials: true }));
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));

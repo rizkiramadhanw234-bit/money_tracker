@@ -103,10 +103,10 @@ export class AuthController extends BaseController {
     }
   };
 
-  resetPasswordOtp = async (req: Request, res: Response): Promise<void> => {
+  sendOtp = async (req: Request, res: Response): Promise<void> => {
     try {
       const { email } = req.body as { email: string };
-      await this.authService.resetPasswordOtp(email);
+      await this.authService.sendOtp(email);
 
       res.cookie("email", email, {
         httpOnly: true,

@@ -28,7 +28,7 @@ router.post("/verify", authLimiter, controller.verifyOtp);
 router.post("/logout", controller.logoutUser);
 router.post("/refresh-token", controller.refreshToken);
 
-router.post("/reset-password", controller.resetPasswordOtp);
+router.post("/reset-password", controller.sendOtp);
 router.patch(
   "/new-password",
   authMiddleware,
