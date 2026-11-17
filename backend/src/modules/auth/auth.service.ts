@@ -105,6 +105,7 @@ export class AuthService {
       ...user,
       lastLogin: new Date(),
       isVerified: true,
+      emailVerified: true,
     });
 
     const accessToken = jwt.sign(

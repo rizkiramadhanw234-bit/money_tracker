@@ -48,7 +48,7 @@ export const authConfig = betterAuth({
     },
   },
   trustedOrigins: [process.env.BASE_URL, process.env.FRONTEND],
-  advanced: { useSecureCookies: false },
+  advanced: { useSecureCookies: true },
   user: {
     modelName: "users",
     fields: {

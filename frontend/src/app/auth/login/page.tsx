@@ -28,7 +28,7 @@ import { FaGoogle } from "react-icons/fa";
 
 export default function Login() {
   const router = useRouter();
-  const { setUser, accessToken, loading } = useAuthStore();
+  const { user, setUser, loading } = useAuthStore();
   const [form, setForm] = useState<AuthLoginReq>({
     email: "",
     password: "",
@@ -49,17 +49,24 @@ export default function Login() {
   };
 
   useEffect(() => {
-    api
-      .post<AuthJwtRes>("/auth/refresh-token")
-      .then((res) => {
+    (async () => {
+      try {
+        const { data: session } = await authClient.getSession();
+        if (session?.user) {
+          router.push("/");
+          setUser({ data: session.user } as unknown as AuthJwtRes);
+          return;
+        }
+
+        const res = await api.post<AuthJwtRes>("/auth/refresh-token");
         if (res.data.accessToken !== null) {
           router.push("/");
         }
         setUser(res.data);
-      })
-      .catch(() => {
+      } catch (error) {
         setUser(null);
-      });
+      }
+    })();
   }, []);
 
   if (loading) {
@@ -70,7 +77,7 @@ export default function Login() {
     );
   }
 
-  if (accessToken) return null;
+  if (user) return null;
 
   return (
     <div className="flex h-screen items-center justify-center">
@@ -146,7 +153,7 @@ export default function Login() {
                 onClick={async () =>
                   await authClient.signIn.social({
                     provider: "google",
-                    callbackURL: "http://localhost:3000/",
+                    callbackURL: process.env.NEXT_PUBLIC_CALLBACK_URL,
                   })
                 }
               >
