@@ -25,6 +25,7 @@ import BalanceModal from "@/components/modals/balance.modal";
 import { MdOutlineLogout } from "react-icons/md";
 import { Spinner } from "@/components/ui/spinner";
 import ResetBalance from "@/components/modals/balance.reset";
+import { authClient } from "@/lib/better.auth";
 
 export default function Page() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function Page() {
 
   const { mutateAsync: logout, isPending } = useLogout();
   const handleLogout = async () => {
-    await logout();
+    await Promise.allSettled([authClient.signOut(), logout()]);
     router.push("/auth/login");
   };
 

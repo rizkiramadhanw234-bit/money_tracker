@@ -23,6 +23,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { IoWallet } from "react-icons/io5";
 import Link from "next/link";
 import { AxiosError } from "axios";
+import { authClient } from "@/lib/better.auth";
+import { FaGoogle } from "react-icons/fa";
 
 export default function Login() {
   const router = useRouter();
@@ -127,7 +129,7 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-4 flex flex-col gap-2">
               <Button type="submit" className="w-full">
                 {isPending ? (
                   "Loading..."
@@ -136,6 +138,19 @@ export default function Login() {
                     Login <FaArrowRightToBracket />
                   </>
                 )}
+              </Button>
+
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={async () =>
+                  await authClient.signIn.social({
+                    provider: "google",
+                    callbackURL: "http://localhost:3000/",
+                  })
+                }
+              >
+                <FaGoogle /> Continue with google
               </Button>
             </div>
           </form>

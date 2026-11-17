@@ -25,7 +25,7 @@ export class AuthService {
     }
 
     const isValidPassword = await bcrypt.compare(password, user.password);
-    if (!isValidPassword || !user) {
+    if (!isValidPassword) {
       throw new AppError("Invalid Credentials", HTTP_STATUS.BAD_REQUEST);
     }
 
@@ -65,7 +65,7 @@ export class AuthService {
       throw new AppError("Otp not found", HTTP_STATUS.NOT_FOUND);
     }
 
-    if (otp.expiredAt < new Date()) {
+    if (otp?.expiredAt < new Date()) {
       throw new AppError("Otp expired", HTTP_STATUS.NOT_FOUND);
     }
 
@@ -95,7 +95,7 @@ export class AuthService {
       throw new AppError("Invalid OTP", HTTP_STATUS.BAD_REQUEST);
     }
 
-    if (otpCode.expiredAt < new Date()) {
+    if (otpCode?.expiredAt < new Date()) {
       await this.otpRepo.delete(otpCode.id);
       throw new AppError("OTP expired", HTTP_STATUS.BAD_REQUEST);
     }
@@ -211,7 +211,7 @@ export class AuthService {
     return;
   };
 
-  resetPasswordOtp = async (email: string) => {
+  sendOtp = async (email: string) => {
     const user = await this.userRepo.findOneBy({ email });
     if (!user) {
       throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);

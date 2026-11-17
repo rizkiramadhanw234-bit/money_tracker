@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AuthJwtRes } from "@/types/auth.type";
 import { api } from "@/services/axios";
+import { authClient } from "@/lib/better.auth";
 import { Spinner } from "@/components/ui/spinner";
 
 export default function AuthProvider({
@@ -14,23 +15,32 @@ export default function AuthProvider({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const { accessToken, setUser, isHydrated } = useAuthStore();
+  const { user, setUser, isHydrated } = useAuthStore();
 
   useEffect(() => {
-    api
-      .post<AuthJwtRes>("/auth/refresh-token")
-      .then((res) => {
-        if (!res.data.accessToken) {
-          router.push("/auth/login");
+    (async () => {
+      try {
+        // login Google (cookie session Better Auth)
+        const { data: session } = await authClient.getSession();
+        if (session?.user) {
+          setUser({
+            accessToken: null,
+            data: session.user,
+          } as unknown as AuthJwtRes);
+          return;
         }
+
+        // login email (JWT + refresh token)
+        const res = await api.post<AuthJwtRes>("/auth/refresh-token");
+        if (!res.data.accessToken) throw new Error("no token");
         setUser(res.data);
-        setLoading(false);
-      })
-      .catch(() => {
+      } catch {
         setUser(null);
-        setLoading(false);
         router.push("/auth/login");
-      });
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   if (loading || !isHydrated) {
@@ -41,7 +51,7 @@ export default function AuthProvider({
     );
   }
 
-  if (!accessToken) return null;
+  if (!user) return null;
 
   return <>{children}</>;
 }
