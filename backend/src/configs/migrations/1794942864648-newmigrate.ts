@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class InitialMigration1794941570038 implements MigrationInterface {
-    name = 'InitialMigration1794941570038'
+export class Newmigrate1794942864648 implements MigrationInterface {
+    name = 'Newmigrate1794942864648'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE \`session\` (\`id\` varchar(36) NOT NULL, \`created_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), \`updated_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), \`user_id\` varchar(36) NOT NULL, \`refresh_token_id\` varchar(36) NOT NULL, \`user_agent\` varchar(255) NULL, \`ip_address\` varchar(255) NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`);
