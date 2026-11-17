@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { fromNodeHeaders } from "better-auth/node";
-import { authConfig } from "../configs/db.js";
+import { auth } from "../configs/db.js";
 
 export async function authMiddleware(
   req: Request,
@@ -19,7 +19,7 @@ export async function authMiddleware(
     }
 
     // better auth
-    const session = await authConfig.api.getSession({
+    const session = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });
 

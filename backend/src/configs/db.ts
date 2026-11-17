@@ -29,7 +29,7 @@ export async function dbConnection() {
 }
 
 // oauth
-export const authConfig = betterAuth({
+export const auth = betterAuth({
   database: createPool({
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
@@ -61,4 +61,4 @@ export const authConfig = betterAuth({
   verification: { modelName: "auth_verification" },
 });
 
-export default authConfig;
+export default auth;

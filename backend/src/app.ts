@@ -8,7 +8,7 @@ import helmet from "helmet";
 
 import { dbConnection } from "./configs/db.js";
 import { toNodeHandler } from "better-auth/node";
-import { authConfig } from "./configs/db.js";
+import { auth } from "./configs/db.js";
 
 // routes
 import userRouter from "./modules/users/user.route.js";
@@ -22,7 +22,7 @@ const app = express();
 
 app.use(cors({ origin: process.env.FRONTEND, credentials: true }));
 
-app.all("/api/oauth/*splat", toNodeHandler(authConfig));
+app.all("/api/oauth/*splat", toNodeHandler(auth));
 app.use(compression());
 app.use(cookeParser());
 app.use(express.json());
