@@ -114,6 +114,52 @@ corepack pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Run with Docker Compose
+
+The production Compose file builds and runs the frontend and backend containers.
+It does not include MySQL, so provide a MySQL database, create the
+`money_tracker` database, and apply migrations as described in
+[Local setup](#local-setup) before starting the containers.
+
+1. Install Docker with Docker Compose and configure `backend/.env` and
+   `frontend/.env` as described in [Local setup](#local-setup). For a local
+   MySQL server, set `DB_HOST=host.docker.internal` in `backend/.env` so the
+   backend container can reach the host. Also set `PORT=5001`,
+   `FRONTEND=http://localhost:3001`, and `BASE_URL=http://localhost:5001` in
+   `backend/.env`. In `frontend/.env`, set
+   `NEXT_PUBLIC_CALLBACK_URL=http://localhost:3001/`. If using Google sign-in,
+   add `http://localhost:5001/api/oauth/callback/google` as an authorized
+   redirect URI in the Google OAuth client.
+2. The Compose file uses the external Docker network `shared-net`. Create it
+   once if it does not already exist:
+
+   ```bash
+   docker network create shared-net
+   ```
+
+3. Set the frontend's API URL for the local backend and start the services.
+   In PowerShell:
+
+   ```powershell
+   $env:NEXT_PUBLIC_API_URL = "http://localhost:5001/api"
+   docker compose -f docker.compose.prod.yaml up --build -d
+   ```
+
+   On macOS or Linux:
+
+   ```bash
+   NEXT_PUBLIC_API_URL=http://localhost:5001/api docker compose -f docker.compose.prod.yaml up --build -d
+   ```
+
+   The frontend API URL is set at build time. If you change it, rebuild the
+   frontend with `--build`.
+4. Open [http://localhost:3001](http://localhost:3001). To stop the containers,
+   run:
+
+   ```bash
+   docker compose -f docker.compose.prod.yaml down
+   ```
+
 ## Useful commands
 
 Run these commands from the corresponding `backend/` or `frontend/` directory:

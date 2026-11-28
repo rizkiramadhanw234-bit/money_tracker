@@ -19,7 +19,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
       args:
-        NEXT_PUBLIC_API_URL: https://api-tracker.kudukuats.web.id/api
+        NEXT_PUBLIC_API_URL: https://api.example.com/api
     restart: unless-stopped
     env_file: ./frontend/.env
     ports:
