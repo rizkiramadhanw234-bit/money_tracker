@@ -20,22 +20,14 @@ export class ExpenseService {
       const yearRepo = manager.getRepository(Year);
       const userRepo = manager.getRepository(Users);
 
-      const [user, expense, month, year] = await Promise.all([
+      const [user, month, year] = await Promise.all([
         userRepo.findOneBy({ id: userId }),
-        expenseRepo.findOneBy({ expenseName: data.expenseName }),
         monthRepo.findOneBy({ id: data.monthId }),
         yearRepo.findOneBy({ id: data.yearId }),
       ]);
 
       if (!user) {
         throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
-      }
-
-      if (expense) {
-        throw new AppError(
-          "Expense's name cannot be duplicate",
-          HTTP_STATUS.CONFLICT,
-        );
       }
 
       if (!month) {
@@ -74,12 +66,9 @@ export class ExpenseService {
       const yearRepo = manager.getRepository(Year);
       const userRepo = manager.getRepository(Users);
 
-      const [user, expense, expenseExist, month, year] = await Promise.all([
+      const [user, expense, month, year] = await Promise.all([
         userRepo.findOneBy({ id: userId }),
         expenseRepo.findOne({ where: { id, userId: userId } }),
-        data.expenseName
-          ? expenseRepo.findOneBy({ expenseName: data.expenseName })
-          : undefined,
         data.monthId ? monthRepo.findOneBy({ id: data.monthId }) : undefined,
         data.yearId ? yearRepo.findOneBy({ id: data.yearId }) : undefined,
       ]);
@@ -90,13 +79,6 @@ export class ExpenseService {
 
       if (!expense) {
         throw new AppError("Data not found", HTTP_STATUS.NOT_FOUND);
-      }
-
-      if (expenseExist && expenseExist.id !== id) {
-        throw new AppError(
-          "Expense's name cannot be duplicate",
-          HTTP_STATUS.CONFLICT,
-        );
       }
 
       if (!month && data.monthId !== undefined) {
@@ -165,7 +147,7 @@ export class ExpenseService {
       where,
       take: limit,
       skip: offset,
-      order: { date: "ASC" },
+      order: { date: "DESC" },
       relations: { month: true, year: true },
     });
 
