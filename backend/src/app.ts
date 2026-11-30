@@ -1,3 +1,4 @@
+import "dotenv/config";
 import "reflect-metadata";
 import express, { Request, Response } from "express";
 import compression from "compression";

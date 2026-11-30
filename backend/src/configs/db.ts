@@ -3,10 +3,6 @@ import { entities } from "../entities/index.js";
 import { betterAuth } from "better-auth";
 import { createPool } from "mysql2/promise";
 
-import dotenv from "dotenv";
-
-dotenv.config();
-
 export const AppDataSource = new DataSource({
   type: "mysql",
   port: Number(process.env.DB_PORT),
