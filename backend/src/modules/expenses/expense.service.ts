@@ -147,7 +147,7 @@ export class ExpenseService {
       where,
       take: limit,
       skip: offset,
-      order: { date: "DESC", createdAt: "DESC" },
+      order: { createdAt: "DESC" },
       relations: { month: true, year: true },
     });
 
